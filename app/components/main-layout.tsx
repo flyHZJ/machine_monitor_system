@@ -1,73 +1,38 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
 import { useTheme } from "next-themes"
 import { useRouter, usePathname } from "next/navigation"
-import { Sun, Moon, Shield, ChevronDown, ChevronRight, LogOut, Menu } from "lucide-react"
+import { Sun, Moon, Shield, ChevronDown, LogOut, Menu } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "../hooks/useAuth"
 import { cn } from "@/lib/utils"
+import { menuPermissions, filterMenusByRole, ModulePermission } from "../config/permissions"
 
-// 菜单项类型
-interface MenuItem {
-  id: string
-  label: string
-  icon?: React.ReactNode
-  path?: string
-  children?: MenuItem[]
-}
-
-// 一级菜单
-const topMenus = [
+// 一级菜单配置
+const allTopMenus = [
   { id: "smartops", label: "智能运维", icon: "🤖" },
   { id: "system", label: "系统管理", icon: "⚙️" },
 ]
 
-// 侧边栏菜单数据
-const sidebarMenus: Record<string, MenuItem[]> = {
-  smartops: [
-    {
-      id: "ops-full",
-      label: "运维全表",
-      icon: "📋",
-      children: [
-        { id: "search-fill", label: "全表搜索填写", path: "/home/smartops/search-fill" },
-        { id: "history", label: "全表历史记录", path: "/home/smartops/history" },
-      ],
-    },
-    {
-      id: "spare-parts",
-      label: "备品备件",
-      icon: "🔧",
-      children: [
-        { id: "inventory", label: "库存管理", path: "/home/smartops/inventory" },
-        { id: "in-out", label: "出入库记录", path: "/home/smartops/in-out" },
-      ],
-    },
-  ],
-  system: [
-    {
-      id: "user-mgmt",
-      label: "用户管理",
-      icon: "👤",
-      path: "/home/system/users",
-    },
-    {
-      id: "role-mgmt",
-      label: "角色权限",
-      icon: "🔐",
-      path: "/home/system/roles",
-    },
-    {
-      id: "settings",
-      label: "系统设置",
-      icon: "⚙️",
-      children: [
-        { id: "basic", label: "基础设置", path: "/home/system/settings/basic" },
-        { id: "advanced", label: "高级设置", path: "/home/system/settings/advanced" },
-      ],
-    },
-  ],
+// 侧边栏菜单项类型（用于渲染）
+interface SidebarMenuItem {
+  id: string
+  label: string
+  icon: string
+  path?: string
+  children?: SidebarMenuItem[]
+}
+
+// 将权限配置转换为菜单项格式
+function convertToMenuItem(permission: ModulePermission): SidebarMenuItem {
+  return {
+    id: permission.moduleId,
+    label: permission.moduleName,
+    icon: permission.icon,
+    path: permission.path,
+    children: permission.children?.map(convertToMenuItem),
+  }
 }
 
 interface MainLayoutProps {
@@ -80,28 +45,70 @@ export function MainLayout({ children }: MainLayoutProps) {
   const { theme, setTheme } = useTheme()
   const { user, logout } = useAuth()
   const [mounted, setMounted] = useState(false)
-  const [activeTopMenu, setActiveTopMenu] = useState("smartops")
-  const [expandedMenus, setExpandedMenus] = useState<string[]>(["ops-full"])
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+  const [expandedMenus, setExpandedMenus] = useState<string[]>([])
 
   useEffect(() => {
     setMounted(true)
   }, [])
 
-  // 切换一级菜单
-  const handleTopMenuChange = (menuId: string) => {
-    setActiveTopMenu(menuId)
-    // 默认展开第一个有子菜单的项
-    const menus = sidebarMenus[menuId]
-    if (menus && menus.length > 0) {
-      const firstWithChildren = menus.find(m => m.children && m.children.length > 0)
-      if (firstWithChildren) {
-        setExpandedMenus([firstWithChildren.id])
-      } else {
-        setExpandedMenus([])
+  // 根据用户角色过滤一级菜单
+  const topMenus = useMemo(() => {
+    if (!user?.role) return []
+    return allTopMenus.filter(menu => {
+      const subMenus = menuPermissions[menu.id]
+      if (!subMenus) return false
+      const filtered = filterMenusByRole(subMenus, user.role)
+      return filtered.length > 0
+    })
+  }, [user?.role])
+
+  // 根据用户角色和当前选中的一级菜单，生成侧边栏菜单
+  const sidebarMenus = useMemo(() => {
+    if (!user?.role) return []
+    // 根据当前路径自动确定活动的一级菜单
+    const activeMenuId = pathname.startsWith('/home/system')
+      ? 'system'
+      : pathname.startsWith('/home/smartops')
+      ? 'smartops'
+      : topMenus[0]?.id || 'smartops'
+
+    const menus = menuPermissions[activeMenuId]
+    if (!menus) return []
+
+    const filtered = filterMenusByRole(menus, user.role)
+    return filtered.map(convertToMenuItem)
+  }, [user?.role, pathname, topMenus])
+
+  // 根据当前路径自动展开包含该路径的父菜单
+  useEffect(() => {
+    // 递归查找包含当前路径的所有父菜单ID
+    const findParentIds = (items: SidebarMenuItem[], targetPath: string, parentIds: string[] = []): string[] => {
+      for (const item of items) {
+        // 检查当前项是否匹配路径或是父菜单
+        if (item.path === targetPath) {
+          return parentIds
+        }
+        // 检查子菜单
+        if (item.children) {
+          const found = findParentIds(item.children, targetPath, [...parentIds, item.id])
+          if (found.length > 0) {
+            return found
+          }
+        }
       }
+      return []
     }
-  }
+
+    if (sidebarMenus.length > 0 && pathname) {
+      const parentIds = findParentIds(sidebarMenus, pathname)
+      setExpandedMenus(prev => {
+        // 合并之前的展开状态和当前需要的父菜单
+        const newSet = new Set([...prev, ...parentIds])
+        return Array.from(newSet)
+      })
+    }
+  }, [pathname, sidebarMenus])
 
   // 切换菜单展开/折叠
   const toggleMenuExpand = (menuId: string) => {
@@ -113,7 +120,7 @@ export function MainLayout({ children }: MainLayoutProps) {
   }
 
   // 渲染侧边栏菜单项
-  const renderMenuItem = (item: MenuItem, level: number = 0) => {
+  const renderMenuItem = (item: SidebarMenuItem, level: number = 0) => {
     const isExpanded = expandedMenus.includes(item.id)
     const hasChildren = item.children && item.children.length > 0
     const isActive = pathname === item.path || (hasChildren && item.children?.some(c => c.path === pathname))
@@ -172,6 +179,39 @@ export function MainLayout({ children }: MainLayoutProps) {
       </div>
     )
   }
+
+  // 处理一级菜单切换
+  const handleTopMenuChange = (menuId: string) => {
+    // 找到该菜单的第一个可访问页面并跳转
+    const menus = menuPermissions[menuId]
+    if (menus && user?.role) {
+      const filtered = filterMenusByRole(menus, user.role)
+      if (filtered.length > 0) {
+        // 找到第一个有path的菜单项
+        const findFirstPath = (items: ModulePermission[]): string | undefined => {
+          for (const item of items) {
+            if (item.path) return item.path
+            if (item.children) {
+              const childPath = findFirstPath(item.children)
+              if (childPath) return childPath
+            }
+          }
+          return undefined
+        }
+        const firstPath = findFirstPath(filtered)
+        if (firstPath) {
+          router.push(firstPath)
+        }
+      }
+    }
+  }
+
+  // 计算当前激活的一级菜单
+  const activeTopMenu = pathname.startsWith('/home/system')
+    ? 'system'
+    : pathname.startsWith('/home/smartops')
+    ? 'smartops'
+    : topMenus[0]?.id || ''
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -256,9 +296,8 @@ export function MainLayout({ children }: MainLayoutProps) {
           )}
         >
           {/* 菜单列表 */}
-          <nav className="flex-1 overflow-y-auto py-2"
-          >
-            {sidebarMenus[activeTopMenu]?.map(item => renderMenuItem(item))}
+          <nav className="flex-1 overflow-y-auto py-2">
+            {sidebarMenus.map(item => renderMenuItem(item))}
           </nav>
 
           {/* 折叠按钮 - 放在最下方 */}

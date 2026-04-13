@@ -1,0 +1,230 @@
+/**
+ * 权限配置 API
+ * GET: 获取权限配置列表（树形结构）
+ * POST: 保存权限配置
+ * 只有管理者可以访问
+ */
+
+import { NextRequest, NextResponse } from 'next/server'
+import { verifyToken } from '@/app/lib/auth'
+import { getDb } from '@/app/lib/db'
+import { UserRole, ModulePermission } from '@/app/config/permissions'
+
+// 权限配置项接口
+interface PermissionItem {
+  id: number
+  moduleId: string
+  modulePath: string | null
+  menuType: 'top' | 'sidebar' | 'submenu'
+  parentId: string | null
+  requiredRoles: UserRole[]
+  children?: PermissionItem[]
+}
+
+// 验证管理员权限
+async function verifyAdmin(request: NextRequest) {
+  const authHeader = request.headers.get('authorization')
+  if (!authHeader?.startsWith('Bearer ')) {
+    return { success: false, error: '未登录', code: 'UNAUTHORIZED', status: 401 }
+  }
+
+  const token = authHeader.split(' ')[1]
+  let payload
+  try {
+    payload = verifyToken(token)
+  } catch {
+    return { success: false, error: 'Token无效或已过期', code: 'TOKEN_INVALID', status: 401 }
+  }
+
+  if (payload.role !== '管理者') {
+    return { success: false, error: '无权限访问，仅管理者可配置权限', code: 'FORBIDDEN', status: 403 }
+  }
+
+  return { success: true, payload }
+}
+
+// 从数据库加载权限配置
+function loadPermissionsFromDB(): PermissionItem[] {
+  const db = getDb()
+
+  // 获取所有权限配置
+  const rows = db.prepare(
+    'SELECT id, moduleId, modulePath, menuType, parentId, requiredRoles FROM menu_permissions ORDER BY id'
+  ).all() as Array<{
+    id: number
+    moduleId: string
+    modulePath: string | null
+    menuType: 'top' | 'sidebar' | 'submenu'
+    parentId: string | null
+    requiredRoles: string
+  }>
+
+  if (rows.length === 0) {
+    return []
+  }
+
+  // 解析JSON并构建树形结构
+  const items: PermissionItem[] = rows.map(p => ({
+    ...p,
+    requiredRoles: JSON.parse(p.requiredRoles) as UserRole[],
+    children: [],
+  }))
+
+  // 构建树形结构
+  const tree: PermissionItem[] = []
+  const map = new Map<string, PermissionItem>()
+
+  items.forEach(item => {
+    map.set(item.moduleId, item)
+  })
+
+  items.forEach(item => {
+    if (item.parentId && map.has(item.parentId)) {
+      const parent = map.get(item.parentId)!
+      if (!parent.children) parent.children = []
+      parent.children.push(item)
+    } else {
+      tree.push(item)
+    }
+  })
+
+  return tree
+}
+
+// 获取权限配置列表
+export async function GET(request: NextRequest) {
+  try {
+    const auth = await verifyAdmin(request)
+    if (!auth.success) {
+      return NextResponse.json(
+        { success: false, error: auth.error, code: auth.code },
+        { status: auth.status }
+      )
+    }
+
+    const tree = loadPermissionsFromDB()
+
+    return NextResponse.json({
+      success: true,
+      data: tree,
+    })
+  } catch (error) {
+    console.error('获取权限配置失败:', error)
+    return NextResponse.json(
+      { success: false, error: '服务器错误', code: 'SERVER_ERROR' },
+      { status: 500 }
+    )
+  }
+}
+
+// 保存权限配置（更新角色的模块访问权限）
+export async function POST(request: NextRequest) {
+  try {
+    const auth = await verifyAdmin(request)
+    if (!auth.success) {
+      return NextResponse.json(
+        { success: false, error: auth.error, code: auth.code },
+        { status: auth.status }
+      )
+    }
+
+    const body = await request.json()
+    const { updates } = body as { updates: Array<{ moduleId: string; requiredRoles: UserRole[] }> }
+
+    if (!Array.isArray(updates) || updates.length === 0) {
+      return NextResponse.json(
+        { success: false, error: '缺少更新数据', code: 'MISSING_DATA' },
+        { status: 400 }
+      )
+    }
+
+    const db = getDb()
+
+    // 开启事务
+    const updateStmt = db.prepare(
+      'UPDATE menu_permissions SET requiredRoles = ?, updatedAt = CURRENT_TIMESTAMP WHERE moduleId = ?'
+    )
+
+    db.transaction(() => {
+      for (const update of updates) {
+        updateStmt.run(JSON.stringify(update.requiredRoles), update.moduleId)
+      }
+    })()
+
+    return NextResponse.json({
+      success: true,
+      message: '权限配置保存成功',
+    })
+  } catch (error) {
+    console.error('保存权限配置失败:', error)
+    return NextResponse.json(
+      { success: false, error: '服务器错误', code: 'SERVER_ERROR' },
+      { status: 500 }
+    )
+  }
+}
+
+// 初始化权限配置（如果数据库为空，则从默认配置导入）
+export async function PUT(request: NextRequest) {
+  try {
+    const auth = await verifyAdmin(request)
+    if (!auth.success) {
+      return NextResponse.json(
+        { success: false, error: auth.error, code: auth.code },
+        { status: auth.status }
+      )
+    }
+
+    const db = getDb()
+
+    // 检查是否已有数据
+    const count = db.prepare('SELECT COUNT(*) as count FROM menu_permissions').get() as { count: number }
+
+    if (count.count > 0) {
+      return NextResponse.json({
+        success: false,
+        error: '权限配置已存在，如需重置请先清空表',
+        code: 'ALREADY_EXISTS',
+      }, { status: 400 })
+    }
+
+    // 默认权限配置
+    const defaultPermissions = [
+      // 系统管理模块
+      { moduleId: 'user-mgmt', modulePath: '/home/system/users', menuType: 'sidebar' as const, parentId: 'system', requiredRoles: JSON.stringify(['管理者']) },
+      { moduleId: 'role-mgmt', modulePath: '/home/system/roles', menuType: 'sidebar' as const, parentId: 'system', requiredRoles: JSON.stringify(['管理者']) },
+      { moduleId: 'settings', modulePath: null, menuType: 'sidebar' as const, parentId: 'system', requiredRoles: JSON.stringify(['管理者', '维护者']) },
+      { moduleId: 'basic-settings', modulePath: '/home/system/settings/basic', menuType: 'submenu' as const, parentId: 'settings', requiredRoles: JSON.stringify(['管理者', '维护者']) },
+      { moduleId: 'advanced-settings', modulePath: '/home/system/settings/advanced', menuType: 'submenu' as const, parentId: 'settings', requiredRoles: JSON.stringify(['管理者']) },
+      // 智能运维模块
+      { moduleId: 'ops-full', modulePath: null, menuType: 'sidebar' as const, parentId: 'smartops', requiredRoles: JSON.stringify(['操作者', '维护者', '检测者', '管理者']) },
+      { moduleId: 'search-fill', modulePath: '/home/smartops/search-fill', menuType: 'submenu' as const, parentId: 'ops-full', requiredRoles: JSON.stringify(['操作者', '维护者', '检测者', '管理者']) },
+      { moduleId: 'history', modulePath: '/home/smartops/history', menuType: 'submenu' as const, parentId: 'ops-full', requiredRoles: JSON.stringify(['维护者', '检测者', '管理者']) },
+      { moduleId: 'spare-parts', modulePath: null, menuType: 'sidebar' as const, parentId: 'smartops', requiredRoles: JSON.stringify(['维护者', '管理者']) },
+      { moduleId: 'inventory', modulePath: '/home/smartops/inventory', menuType: 'submenu' as const, parentId: 'spare-parts', requiredRoles: JSON.stringify(['维护者', '管理者']) },
+      { moduleId: 'in-out', modulePath: '/home/smartops/in-out', menuType: 'submenu' as const, parentId: 'spare-parts', requiredRoles: JSON.stringify(['维护者', '管理者']) },
+    ]
+
+    const insertStmt = db.prepare(
+      'INSERT INTO menu_permissions (moduleId, modulePath, menuType, parentId, requiredRoles) VALUES (?, ?, ?, ?, ?)'
+    )
+
+    db.transaction(() => {
+      for (const perm of defaultPermissions) {
+        insertStmt.run(perm.moduleId, perm.modulePath, perm.menuType, perm.parentId, perm.requiredRoles)
+      }
+    })()
+
+    return NextResponse.json({
+      success: true,
+      message: '权限配置初始化成功',
+      data: { count: defaultPermissions.length },
+    })
+  } catch (error) {
+    console.error('初始化权限配置失败:', error)
+    return NextResponse.json(
+      { success: false, error: '服务器错误', code: 'SERVER_ERROR' },
+      { status: 500 }
+    )
+  }
+}
