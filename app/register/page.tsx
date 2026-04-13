@@ -3,11 +3,13 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
+import { useTheme } from "next-themes"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Sun, Moon } from "lucide-react"
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || ""
 
@@ -20,6 +22,7 @@ const roles = [
 
 export default function RegisterPage() {
   const router = useRouter()
+  const { theme, setTheme } = useTheme()
   const [formData, setFormData] = useState({
     userName: "",
     password: "",
@@ -73,6 +76,19 @@ export default function RegisterPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-4 relative overflow-hidden">
+      {/* 主题切换按钮 */}
+      <button
+        onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+        className="absolute top-4 right-4 z-50 p-2 rounded-lg bg-background/80 backdrop-blur-sm border border-border/50 shadow-lg hover:bg-accent transition-all duration-300"
+        title={theme === 'dark' ? '切换到亮色主题' : '切换到暗色主题'}
+      >
+        {theme === 'dark' ? (
+          <Sun className="h-5 w-5 text-yellow-500" />
+        ) : (
+          <Moon className="h-5 w-5 text-slate-600" />
+        )}
+      </button>
+
       {/* 背景装饰 */}
       <div className="absolute inset-0 bg-gradient-to-br from-secondary/10 via-background to-primary/5 dark:from-secondary/5 dark:via-background dark:to-primary/10" />
       <div className="absolute top-0 right-0 w-96 h-96 bg-primary/10 rounded-full blur-3xl translate-x-1/2 -translate-y-1/2 animate-pulse" />
