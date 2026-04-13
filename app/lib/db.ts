@@ -1,0 +1,163 @@
+/**
+ * 数据库连接模块
+ * 使用better-sqlite3提供同步、高性能的SQLite访问
+ */
+
+import Database from 'better-sqlite3'
+import { readFileSync } from 'fs'
+import { join } from 'path'
+
+// 数据库文件路径
+const DB_PATH = process.env.DATABASE_URL || './data/database.sqlite'
+
+// 单例模式：全局数据库连接实例
+let dbInstance: Database.Database | null = null
+
+/**
+ * 获取数据库连接实例
+ * 使用单例模式避免重复连接
+ * @returns Database实例
+ */
+export function getDb(): Database.Database {
+  if (!dbInstance) {
+    // 确保data目录存在
+    const fs = require('fs')
+    const path = require('path')
+    const dataDir = path.dirname(DB_PATH)
+
+    if (!fs.existsSync(dataDir)) {
+      fs.mkdirSync(dataDir, { recursive: true })
+    }
+
+    // 创建数据库连接
+    dbInstance = new Database(DB_PATH)
+
+    // 启用WAL模式（提高并发性能）
+    dbInstance.pragma('journal_mode = WAL')
+
+    // 启用外键约束
+    dbInstance.pragma('foreign_keys = ON')
+
+    // 初始化数据库Schema
+    initializeSchema()
+
+    console.log('数据库连接已建立:', DB_PATH)
+  }
+
+  return dbInstance
+}
+
+/**
+ * 初始化数据库Schema
+ * 读取schema.sql文件并执行
+ */
+function initializeSchema(): void {
+  try {
+    const schemaPath = join(process.cwd(), 'schema.sql')
+    const schema = readFileSync(schemaPath, 'utf-8')
+
+    // 分割SQL语句并逐条执行
+    const statements = schema.split(';').filter(s => s.trim())
+
+    for (const statement of statements) {
+      if (statement.trim()) {
+        dbInstance!.exec(statement)
+      }
+    }
+
+    console.log('数据库Schema初始化完成')
+  } catch (error) {
+    console.error('数据库Schema初始化失败:', error)
+    throw error
+  }
+}
+
+/**
+ * 关闭数据库连接
+ * 应用退出时调用
+ */
+export function closeDb(): void {
+  if (dbInstance) {
+    dbInstance.close()
+    dbInstance = null
+    console.log('数据库连接已关闭')
+  }
+}
+
+/**
+ * 用户类型定义
+ */
+export interface User {
+  id: number
+  userName: string
+  password: string
+  role: '操作者' | '维护者' | '检测者' | '管理者'
+  department: string
+  createdAt: string
+  updatedAt: string
+}
+
+/**
+ * 根据用户名查找用户
+ * @param userName 用户名
+ * @returns 用户对象或null
+ */
+export function findUserByName(userName: string): User | null {
+  const db = getDb()
+  const stmt = db.prepare('SELECT * FROM user_info WHERE userName = ?')
+  return stmt.get(userName) as User | null
+}
+
+/**
+ * 根据ID查找用户
+ * @param id 用户ID
+ * @returns 用户对象或null
+ */
+export function findUserById(id: number): User | null {
+  const db = getDb()
+  const stmt = db.prepare('SELECT * FROM user_info WHERE id = ?')
+  return stmt.get(id) as User | null
+}
+
+/**
+ * 创建新用户
+ * @param user 用户信息（不含id和时间戳）
+ * @returns 创建后的用户对象
+ */
+export function createUser(user: Omit<User, 'id' | 'createdAt' | 'updatedAt'>): User {
+  const db = getDb()
+  const stmt = db.prepare(`
+    INSERT INTO user_info (userName, password, role, department)
+    VALUES (?, ?, ?, ?)
+  `)
+
+  const result = stmt.run(user.userName, user.password, user.role, user.department)
+
+  // 返回创建后的用户
+  return findUserById(result.lastInsertRowid as number)!
+}
+
+/**
+ * 检查是否存在管理员用户
+ * @returns 是否存在至少一个管理者
+ */
+export function hasAdminUser(): boolean {
+  const db = getDb()
+  const stmt = db.prepare("SELECT COUNT(*) as count FROM user_info WHERE role = '管理者'")
+  const result = stmt.get() as { count: number }
+  return result.count > 0
+}
+
+/**
+ * 获取所有用户列表
+ * @returns 用户列表（不含密码）
+ */
+export function getAllUsers(): Omit<User, 'password'>[] {
+  const db = getDb()
+  const stmt = db.prepare(`
+    SELECT id, userName, role, department, createdAt, updatedAt
+    FROM user_info
+    ORDER BY createdAt DESC
+  `)
+  return stmt.all() as Omit<User, 'password'>[]
+}
