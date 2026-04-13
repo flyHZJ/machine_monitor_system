@@ -56,14 +56,8 @@ function initializeSchema(): void {
     const schemaPath = join(process.cwd(), 'schema.sql')
     const schema = readFileSync(schemaPath, 'utf-8')
 
-    // 分割SQL语句并逐条执行
-    const statements = schema.split(';').filter(s => s.trim())
-
-    for (const statement of statements) {
-      if (statement.trim()) {
-        dbInstance!.exec(statement)
-      }
-    }
+    // 直接执行整个schema文件
+    dbInstance!.exec(schema)
 
     console.log('数据库Schema初始化完成')
   } catch (error) {
