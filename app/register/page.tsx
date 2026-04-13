@@ -96,8 +96,8 @@ export default function RegisterPage() {
 
       <Card className="w-full max-w-md relative z-10 backdrop-blur-xl bg-background/80 border-border/50 shadow-2xl shadow-primary/5 dark:shadow-primary/10 transition-all duration-500 hover:shadow-primary/10 dark:hover:shadow-primary/20 hover:-translate-y-1 animate-in fade-in zoom-in-95 duration-500">
         <CardHeader className="space-y-1">
-          <div className="mx-auto w-16 h-16 mb-4 rounded-2xl bg-gradient-to-br from-secondary to-secondary/70 flex items-center justify-center shadow-lg shadow-secondary/25 animate-in bounce-in duration-700">
-            <svg className="w-8 h-8 text-secondary-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="mx-auto w-16 h-16 mb-4 rounded-2xl bg-gradient-to-br from-primary to-primary/70 flex items-center justify-center shadow-lg shadow-primary/25 animate-in bounce-in duration-700">
+            <svg className="w-8 h-8 text-primary-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
             </svg>
           </div>
@@ -107,7 +107,7 @@ export default function RegisterPage() {
         <form onSubmit={handleSubmit}>
           <CardContent className="space-y-4">
             {error && (
-              <div className="p-3 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-lg animate-in slide-in-from-top-2">
+              <div className="p-3 text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg animate-in slide-in-from-top-2 font-medium">
                 {error}
               </div>
             )}
@@ -181,7 +181,7 @@ export default function RegisterPage() {
           <CardFooter className="flex flex-col space-y-4">
             <Button
               type="submit"
-              className="w-full bg-gradient-to-r from-secondary to-secondary/90 hover:from-secondary/90 hover:to-secondary transition-all duration-300 shadow-lg shadow-secondary/25 hover:shadow-secondary/40 hover:-translate-y-0.5"
+              className="w-full bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary text-primary-foreground transition-all duration-300 shadow-lg shadow-primary/25 hover:shadow-primary/40 hover:-translate-y-0.5"
               disabled={isLoading}
             >
               {isLoading ? (
