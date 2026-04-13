@@ -176,16 +176,22 @@ export function MainLayout({ children }: MainLayoutProps) {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       {/* 顶部导航栏 */}
-      <header className="h-14 bg-card border-b border-border flex items-center justify-between px-4 shrink-0 z-50">
-        {/* 左侧：系统名称 */}
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2 text-primary">
-            <Shield className="h-6 w-6" />
-            <span className="font-bold text-lg">机床监控</span>
+      <header className="h-14 bg-card border-b border-border flex items-center justify-between shrink-0 z-50">
+        {/* 左侧：系统名称 + 分割线 + 一级菜单 */}
+        <div className="flex items-center h-full">
+          {/* 系统名称 - 与侧边栏同宽 */}
+          <div
+            className={cn(
+              "flex items-center gap-2 text-primary h-full border-r border-border px-4 transition-all duration-300",
+              sidebarCollapsed ? "w-16 justify-center" : "w-56"
+            )}
+          >
+            <Shield className="h-6 w-6 shrink-0" />
+            {!sidebarCollapsed && <span className="font-bold text-lg truncate">机床监控</span>}
           </div>
 
           {/* 一级菜单 */}
-          <nav className="hidden md:flex items-center gap-1 ml-6">
+          <nav className="hidden md:flex items-center gap-1 px-4">
             {topMenus.map(menu => (
               <button
                 key={menu.id}
@@ -224,12 +230,12 @@ export function MainLayout({ children }: MainLayoutProps) {
             )}
           </button>
 
-          {/* 用户信息 */}
+          {/* 部门信息 */}
           <div className="hidden sm:flex items-center gap-2 text-sm text-muted-foreground">
             <span className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-medium">
               {user?.userName?.[0]?.toUpperCase() || 'U'}
             </span>
-            <span className="max-w-[100px] truncate">{user?.userName}</span>
+            <span className="max-w-[100px] truncate">{user?.department}</span>
           </div>
 
           {/* 退出按钮 */}
@@ -249,18 +255,20 @@ export function MainLayout({ children }: MainLayoutProps) {
             sidebarCollapsed ? "w-16" : "w-56"
           )}
         >
-          {/* 折叠按钮 */}
+          {/* 菜单列表 */}
+          <nav className="flex-1 overflow-y-auto py-2"
+          >
+            {sidebarMenus[activeTopMenu]?.map(item => renderMenuItem(item))}
+          </nav>
+
+          {/* 折叠按钮 - 放在最下方 */}
           <button
             onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-            className="p-2 border-b border-border hover:bg-accent transition-colors flex items-center justify-center"
+            className="p-3 border-t border-border hover:bg-accent transition-colors flex items-center justify-center shrink-0"
+            title={sidebarCollapsed ? "展开侧边栏" : "折叠侧边栏"}
           >
             <Menu className="h-4 w-4" />
           </button>
-
-          {/* 菜单列表 */}
-          <nav className="flex-1 overflow-y-auto py-2">
-            {sidebarMenus[activeTopMenu]?.map(item => renderMenuItem(item))}
-          </nav>
         </aside>
 
         {/* 工作区 */}
