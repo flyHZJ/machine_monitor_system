@@ -5,7 +5,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { findUserByName } from '@/app/lib/db'
-import { comparePassword } from '@/app/lib/auth'
+import { comparePassword, generateToken } from '@/app/lib/auth'
 
 interface VerifyAdminRequest {
   userName: string
@@ -14,7 +14,7 @@ interface VerifyAdminRequest {
 
 interface VerifyAdminResponse {
   success: boolean
-  data?: { verified: boolean; adminName: string; adminRole: string }
+  data?: { verified: boolean; adminName: string; adminRole: string; token: string }
   message?: string
   error?: string
   code?: string
@@ -59,9 +59,12 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       }, { status: 403 })
     }
 
+    // 生成JWT Token
+    const token = generateToken(user.id, user.userName, user.role)
+
     return NextResponse.json({
       success: true,
-      data: { verified: true, adminName: user.userName, adminRole: user.role },
+      data: { verified: true, adminName: user.userName, adminRole: user.role, token },
       message: '管理员验证成功'
     }, { status: 200 })
 

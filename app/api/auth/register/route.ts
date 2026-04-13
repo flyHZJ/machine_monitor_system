@@ -5,16 +5,13 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { findUserByName, createUser } from '@/app/lib/db'
-import { hashPassword } from '@/app/lib/auth'
+import { hashPassword, verifyToken, extractTokenFromHeader } from '@/app/lib/auth'
 
 interface RegisterRequest {
-  adminName: string
-  newUser: {
-    userName: string
-    password: string
-    role: '操作者' | '维护者' | '检测者' | '管理者'
-    department: string
-  }
+  userName: string
+  password: string
+  role: '操作者' | '维护者' | '检测者' | '管理者'
+  department: string
 }
 
 interface RegisterResponse {
@@ -27,18 +24,43 @@ interface RegisterResponse {
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
-    const body: RegisterRequest = await request.json()
-    const { adminName, newUser } = body
+    // 从Authorization头中提取token
+    const authHeader = request.headers.get('authorization')
+    const token = extractTokenFromHeader(authHeader)
 
-    if (!adminName) {
+    if (!token) {
       return NextResponse.json({
         success: false,
-        error: '缺少管理员信息',
-        code: 'MISSING_ADMIN'
-      }, { status: 400 })
+        error: '未提供认证令牌',
+        code: 'MISSING_TOKEN'
+      }, { status: 401 })
     }
 
-    if (!newUser?.userName || !newUser?.password || !newUser?.role || !newUser?.department) {
+    // 验证token
+    let adminPayload
+    try {
+      adminPayload = verifyToken(token)
+    } catch {
+      return NextResponse.json({
+        success: false,
+        error: '无效的认证令牌',
+        code: 'INVALID_TOKEN'
+      }, { status: 401 })
+    }
+
+    // 验证是否为管理员
+    if (adminPayload.role !== '管理者') {
+      return NextResponse.json({
+        success: false,
+        error: '只有管理员可以注册新用户',
+        code: 'UNAUTHORIZED'
+      }, { status: 403 })
+    }
+
+    const body: RegisterRequest = await request.json()
+    const { userName, password, role, department } = body
+
+    if (!userName || !password || !role || !department) {
       return NextResponse.json({
         success: false,
         error: '新用户信息不完整',
@@ -46,16 +68,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       }, { status: 400 })
     }
 
-    const admin = findUserByName(adminName)
-    if (!admin || admin.role !== '管理者') {
-      return NextResponse.json({
-        success: false,
-        error: '未授权的操作',
-        code: 'UNAUTHORIZED'
-      }, { status: 403 })
-    }
-
-    const existingUser = findUserByName(newUser.userName)
+    const existingUser = findUserByName(userName)
     if (existingUser) {
       return NextResponse.json({
         success: false,
@@ -65,7 +78,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     }
 
     const validRoles = ['操作者', '维护者', '检测者', '管理者']
-    if (!validRoles.includes(newUser.role)) {
+    if (!validRoles.includes(role)) {
       return NextResponse.json({
         success: false,
         error: '无效的用户角色',
@@ -73,12 +86,12 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       }, { status: 400 })
     }
 
-    const hashedPassword = await hashPassword(newUser.password)
+    const hashedPassword = await hashPassword(password)
     const createdUser = createUser({
-      userName: newUser.userName,
+      userName,
       password: hashedPassword,
-      role: newUser.role,
-      department: newUser.department
+      role,
+      department
     })
 
     return NextResponse.json({
