@@ -275,7 +275,12 @@ export function MainLayout({ children }: MainLayoutProps) {
             <span className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-medium">
               {user?.userName?.[0]?.toUpperCase() || 'U'}
             </span>
-            <span className="max-w-[100px] truncate">{user?.department}</span>
+            <span className="max-w-[140px] truncate">
+              {user?.department}
+              {user?.role && (
+                <span className="text-foreground/60 ml-1">({user.role})</span>
+              )}
+            </span>
           </div>
 
           {/* 退出按钮 */}
