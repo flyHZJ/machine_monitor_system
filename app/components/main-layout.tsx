@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils"
 // 一级菜单配置
 const allTopMenus = [
   { id: "smartops", label: "智能运维", icon: "🤖" },
+  { id: "equipment", label: "设备管理", icon: "🏭" },
   { id: "system", label: "系统管理", icon: "⚙️" },
 ]
 
@@ -66,6 +67,8 @@ export function MainLayout({ children }: MainLayoutProps) {
       ? 'system'
       : pathname.startsWith('/home/smartops')
       ? 'smartops'
+      : pathname.startsWith('/home/equipment')
+      ? 'equipment'
       : topMenus[0]?.id || 'smartops'
 
     const items = user.menuTree.filter((item) => item.parentId === activeMenuId)
@@ -111,43 +114,72 @@ export function MainLayout({ children }: MainLayoutProps) {
   const renderMenuItem = (item: SidebarMenuItem, level: number = 0) => {
     const isExpanded = expandedMenus.includes(item.id)
     const hasChildren = item.children && item.children.length > 0
+    // 分组标题：level=0 且有子菜单的项为分组标题，不可点击
+    const isGroupHeader = level === 0 && hasChildren
     const isActive = pathname === item.path || (hasChildren && item.children?.some((c) => c.path === pathname))
 
     return (
       <div key={item.id} className="select-none">
-        <button
-          onClick={() => {
-            if (hasChildren) {
-              toggleMenuExpand(item.id)
-            } else if (item.path) {
-              router.push(item.path)
-            }
-          }}
-          className={cn(
-            "w-full flex items-center justify-between px-4 py-3 text-sm transition-colors duration-200",
-            level === 0 ? "font-medium" : "pl-10",
-            isActive
-              ? "bg-primary/10 text-primary border-r-2 border-primary"
-              : "text-foreground/80 hover:bg-accent hover:text-foreground"
-          )}
-        >
-          <div className="flex items-center gap-3">
-            {level === 0 && <span className="text-lg">{item.icon}</span>}
-            {!sidebarCollapsed && <span>{item.label}</span>}
-          </div>
-          {hasChildren && !sidebarCollapsed && (
-            <ChevronDown
-              className={cn(
-                "h-4 w-4 transition-transform duration-200",
-                isExpanded ? "rotate-180" : ""
-              )}
-            />
-          )}
-        </button>
+        {/* 分组标题：level=0 且有子菜单，不可点击，只展示文字+展开箭头 */}
+        {isGroupHeader ? (
+          <button
+            onClick={() => toggleMenuExpand(item.id)}
+            className={cn(
+              "w-full flex items-center justify-between px-4 py-3 text-sm transition-colors duration-200 cursor-pointer",
+              isExpanded
+                ? "text-foreground font-semibold"
+                : "text-foreground/60 hover:text-foreground/80"
+            )}
+          >
+            <div className="flex items-center gap-3">
+              <span className="text-lg">{item.icon}</span>
+              {!sidebarCollapsed && <span>{item.label}</span>}
+            </div>
+            {hasChildren && !sidebarCollapsed && (
+              <ChevronDown
+                className={cn(
+                  "h-4 w-4 transition-transform duration-200 shrink-0",
+                  isExpanded ? "rotate-180" : ""
+                )}
+              />
+            )}
+          </button>
+        ) : (
+          /* 可点击的菜单项 */
+          <button
+            onClick={() => {
+              if (hasChildren) {
+                toggleMenuExpand(item.id)
+              } else if (item.path) {
+                router.push(item.path)
+              }
+            }}
+            className={cn(
+              "w-full flex items-center justify-between px-4 py-3 text-sm transition-colors duration-200",
+              level === 0 ? "font-medium" : "pl-10",
+              isActive
+                ? "bg-primary/10 text-primary border-r-2 border-primary"
+                : "text-foreground/80 hover:bg-accent hover:text-foreground"
+            )}
+          >
+            <div className="flex items-center gap-3">
+              {level === 0 && <span className="text-lg">{item.icon}</span>}
+              {!sidebarCollapsed && <span>{item.label}</span>}
+            </div>
+            {hasChildren && !sidebarCollapsed && (
+              <ChevronDown
+                className={cn(
+                  "h-4 w-4 transition-transform duration-200 shrink-0",
+                  isExpanded ? "rotate-180" : ""
+                )}
+              />
+            )}
+          </button>
+        )}
 
         {/* 子菜单 */}
         {hasChildren && isExpanded && !sidebarCollapsed && (
-          <div className="bg-accent/30">
+          <div className="bg-accent/20">
             {item.children?.map((child) => (
               <button
                 key={child.id}
@@ -196,6 +228,8 @@ export function MainLayout({ children }: MainLayoutProps) {
     ? 'system'
     : pathname.startsWith('/home/smartops')
     ? 'smartops'
+    : pathname.startsWith('/home/equipment')
+    ? 'equipment'
     : topMenus[0]?.id || ''
 
   return (

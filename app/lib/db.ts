@@ -4,7 +4,7 @@
  */
 
 import Database from 'better-sqlite3'
-import { readFileSync } from 'fs'
+import { readFileSync, existsSync } from 'fs'
 import { join } from 'path'
 
 // 数据库文件路径
@@ -53,11 +53,18 @@ export function getDb(): Database.Database {
  */
 function initializeSchema(): void {
   try {
+    // 加载主Schema文件
     const schemaPath = join(process.cwd(), 'schema.sql')
     const schema = readFileSync(schemaPath, 'utf-8')
-
-    // 直接执行整个schema文件
     dbInstance!.exec(schema)
+
+    // 加载设备管理模块Schema（如果存在）
+    const equipmentSchemaPath = join(process.cwd(), 'schema-equipment.sql')
+    if (existsSync(equipmentSchemaPath)) {
+      const equipmentSchema = readFileSync(equipmentSchemaPath, 'utf-8')
+      dbInstance!.exec(equipmentSchema)
+      console.log('设备管理模块Schema初始化完成')
+    }
 
     console.log('数据库Schema初始化完成')
   } catch (error) {

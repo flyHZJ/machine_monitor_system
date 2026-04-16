@@ -1,8 +1,8 @@
-@AGENTS.md
-
 # 机床感知调控系统 - 开发规范速查
 
 > 项目全景文档（架构、模块状态、完整 API 清单、目录结构）请见 [docs/project-overview.md](./docs/project-overview.md)。
+>
+> **新模块开发指南**：开发新模块时，请参考 [docs/module-development-guide.md](./docs/module-development-guide.md)，包含完整的开发流程、代码模板和示例（设备管理模块）。
 
 ---
 
@@ -15,7 +15,16 @@
 
 ## 技术栈
 
-Next.js 16 + React 19 + TypeScript + Tailwind CSS v4 + SQLite(better-sqlite3) + JWT
+| 项 | 内容 |
+|----|------|
+| 框架 | Next.js 16.2.3 + React 19.2.4 |
+| 语言 | TypeScript 5 |
+| 样式 | Tailwind CSS v4 (CSS-first 配置，通过 `@theme` 指令) |
+| UI 组件 | shadcn/ui (Radix UI + Tailwind) |
+| 数据库 | SQLite + better-sqlite3 |
+| 认证 | JWT (jsonwebtoken) + bcrypt |
+| 测试 | Playwright |
+| 包管理 | npm |
 
 ## 初始管理员账号
 
@@ -23,25 +32,24 @@ Next.js 16 + React 19 + TypeScript + Tailwind CSS v4 + SQLite(better-sqlite3) + 
 - 密码：`SUNRISE1`
 - 角色：管理者 / 部门：系统内置
 
-## 测试账号（自动创建）
+## 认证机制
 
-> 以下账号用于 Playwright 端到端测试，密码统一为 `123456`
+- **纯后端状态模式**：前端 `localStorage` 仅存储 JWT token，用户信息通过 `GET /api/auth/me` 实时获取
+- **Token 有效期**：24 小时
+- **菜单权限**：登录时通过 `GET /api/menu` 获取动态菜单树
 
-| 用户名 | 角色 | 部门 | 用途 |
-| ------ | ------ | ------ | ------ |
-| `operator01` | 操作者 | 测试部 | 测试操作者权限 |
-| `inspector01` | 检测者 | 测试部 | 测试检测者权限 |
-| `maintainer01` | 维护者 | 测试部 | 测试维护者权限 |
-| `wjc` | 管理者 | 测试部 | 测试管理者权限 |
-
-## 关键接口速查
+## 完整接口清单
 
 | 方法 | 路径 | 鉴权 | 说明 |
-| ------ | ------ | ------ | ------ |
+|------|------|------|------|
 | POST | `/api/auth/login` | 否 | 用户登录，返回 token |
-| POST | `/api/auth/verify-admin` | 否 | 验证管理员身份（注册前置） |
-| POST | `/api/auth/register` | 否 | 注册新用户（内部已验证管理员） |
-| GET | `/api/auth/me` | 是 | 获取当前登录用户信息 |
+| POST | `/api/auth/verify-admin` | 否 | 管理员验证（注册前置） |
+| POST | `/api/auth/register` | 是 | 注册新用户 |
+| GET | `/api/auth/me` | 是 | 获取当前用户信息 |
+| GET | `/api/menu` | 是 | 获取动态菜单树和可访问路径 |
+| GET | `/api/users` | 是 | 用户列表（分页/搜索） |
+| GET/PUT/DELETE | `/api/users/[id]` | 是 | 用户详情/更新/删除 |
+| GET/POST/PUT | `/api/permissions` | 是 | 权限配置读取/保存/初始化 |
 
 鉴权头格式：`Authorization: Bearer <token>`
 
@@ -68,3 +76,42 @@ Next.js 16 + React 19 + TypeScript + Tailwind CSS v4 + SQLite(better-sqlite3) + 
 - 使用 **Playwright** 进行端到端测试，**必须使用有头模式**（`--headed`）
 - 所有测试截图保存到 `.playwright-cli/screenshots/` 目录
 - 截图命名格式：`{功能}-{主题/状态}.png`
+
+## 项目目录结构
+
+```
+machine_monitor_system/
+├── app/
+│   ├── page.tsx                  # 根页（重定向 /login）
+│   ├── layout.tsx                # 根布局（含 ThemeProvider）
+│   ├── globals.css               # Tailwind v4 全局样式（CSS-first 配置）
+│   ├── login/page.tsx            # 登录页
+│   ├── register/page.tsx         # 注册页（两阶段：管理员验证 → 用户注册）
+│   ├── home/page.tsx             # 首页仪表盘
+│   ├── home/system/users/        # 用户管理页
+│   ├── home/system/roles/        # 角色权限配置页
+│   ├── home/system/settings/     # 系统设置页（基础/高级）
+│   ├── home/smartops/            # 智能运维占位页
+│   ├── api/auth/...              # 认证 API
+│   ├── api/users/...             # 用户管理 API
+│   ├── api/permissions/          # 权限配置 API
+│   ├── api/menu/                 # 动态菜单 API
+│   ├── components/
+│   │   ├── main-layout.tsx       # 主布局（顶部导航+可折叠侧边栏）
+│   │   └── theme-provider.tsx     # 主题提供者
+│   ├── hooks/
+│   │   ├── useAuth.ts             # 认证相关 hooks（login/logout/getCurrentUser）
+│   │   └── usePermission.ts       # 权限检查 hook
+│   ├── lib/
+│   │   ├── db.ts                 # better-sqlite3 封装
+│   │   └── auth.ts               # JWT + bcrypt 工具
+│   └── config/
+│       └── permissions.ts         # 静态权限配置系统
+├── components/ui/                # shadcn/ui 组件
+├── docs/
+│   ├── dev-logs/                 # 开发日志
+│   ├── api/                      # 接口文档
+│   └── project-overview.md       # 项目全景文档
+├── schema.sql                    # 数据库 Schema
+└── package.json
+```

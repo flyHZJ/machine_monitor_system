@@ -156,12 +156,54 @@ export const smartopsPermissions: ModulePermission[] = [
   },
 ]
 
+// 设备管理菜单权限配置
+export const equipmentPermissions: ModulePermission[] = [
+  {
+    moduleId: "equipment-ledger",
+    moduleName: "设备台账",
+    icon: "📋",
+    path: "/home/equipment/ledger",
+    menuType: "sidebar",
+    parentId: "equipment",
+    requiredRoles: ["操作者", "维护者", "检测者", "管理者"],
+  },
+  {
+    moduleId: "equipment-inspection",
+    moduleName: "设备巡检",
+    icon: "🔍",
+    menuType: "sidebar",
+    parentId: "equipment",
+    requiredRoles: ["维护者", "检测者", "管理者"],
+    children: [
+      {
+        moduleId: "inspection-records",
+        moduleName: "巡检记录",
+        icon: "📝",
+        path: "/home/equipment/inspection/records",
+        menuType: "submenu",
+        parentId: "equipment-inspection",
+        requiredRoles: ["维护者", "检测者", "管理者"],
+      },
+      {
+        moduleId: "inspection-plan",
+        moduleName: "巡检计划",
+        icon: "📅",
+        path: "/home/equipment/inspection/plan",
+        menuType: "submenu",
+        parentId: "equipment-inspection",
+        requiredRoles: ["维护者", "管理者"],
+      },
+    ],
+  },
+]
+
 // 静态权限配置（客户端使用）
 export const modulePermissions: ModulePermission[] = getDefaultPermissions()
 
 // 按一级菜单分组的权限配置
 export const menuPermissions: Record<string, ModulePermission[]> = {
   smartops: smartopsPermissions,
+  equipment: equipmentPermissions,
   system: modulePermissions,
 }
 

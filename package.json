@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "init-admin": "tsx scripts/init-admin.ts",
+    "init-equipment": "tsx scripts/init-equipment-permissions.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {
