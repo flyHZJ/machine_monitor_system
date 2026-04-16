@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from "react"
 import { useTheme } from "next-themes"
 import { useRouter, usePathname } from "next/navigation"
-import { Sun, Moon, Shield, ChevronDown, LogOut, Menu } from "lucide-react"
+import { Sun, Moon, Shield, ChevronDown, LogOut, ChevronsLeft, ChevronsRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useAuth, MenuItem } from "../hooks/useAuth"
 import { cn } from "@/lib/utils"
@@ -332,7 +332,11 @@ export function MainLayout({ children }: MainLayoutProps) {
             className="p-3 border-t border-border hover:bg-accent transition-colors flex items-center justify-center shrink-0"
             title={sidebarCollapsed ? "展开侧边栏" : "折叠侧边栏"}
           >
-            <Menu className="h-4 w-4" />
+            {sidebarCollapsed ? (
+              <ChevronsRight className="h-4 w-4" />
+            ) : (
+              <ChevronsLeft className="h-4 w-4" />
+            )}
           </button>
         </aside>
 
