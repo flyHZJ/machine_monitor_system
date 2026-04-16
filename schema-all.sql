@@ -1,6 +1,6 @@
 -- =====================================================
 -- 完整 Schema（自动生成，请勿手动编辑）
--- 生成时间: 2026-04-16T09:15:38.730Z
+-- 生成时间: 2026-04-16T10:45:45.828Z
 -- 合并文件: schema.sql, schema-equipment.sql, schema-offline.sql
 -- =====================================================
 
@@ -52,18 +52,21 @@ INSERT OR IGNORE INTO menu_permissions (moduleId, modulePath, menuType, parentId
 ('basic-settings', '/home/system/settings/basic', 'submenu', 'settings', '["管理者", "维护者"]'),
 ('advanced-settings', '/home/system/settings/advanced', 'submenu', 'settings', '["管理者"]'),
 -- 智能运维模块
-('ops-full', NULL, 'sidebar', 'smartops', '["操作者", "维护者", "检测者", "管理者"]'),
-('search-fill', '/home/smartops/search-fill', 'submenu', 'ops-full', '["操作者", "维护者", "检测者", "管理者"]'),
-('history', '/home/smartops/history', 'submenu', 'ops-full', '["维护者", "检测者", "管理者"]'),
-('spare-parts', NULL, 'sidebar', 'smartops', '["维护者", "管理者"]'),
-('inventory', '/home/smartops/inventory', 'submenu', 'spare-parts', '["维护者", "管理者"]'),
-('in-out', '/home/smartops/in-out', 'submenu', 'spare-parts', '["维护者", "管理者"]'),
--- 运维配置与推送
+-- 运维配置
 ('ops-config', '/home/smartops/config', 'sidebar', 'smartops', '["管理者", "维护者"]'),
+-- 运维推送
 ('ops-push', NULL, 'sidebar', 'smartops', '["操作者", "维护者", "检测者", "管理者"]'),
 ('push-operator', '/home/smartops/push/operator', 'submenu', 'ops-push', '["操作者", "维护者", "检测者", "管理者"]'),
 ('push-maintainer', '/home/smartops/push/maintainer', 'submenu', 'ops-push', '["维护者", "检测者", "管理者"]'),
-('push-inspector', '/home/smartops/push/inspector', 'submenu', 'ops-push', '["检测者", "管理者"]');
+('push-inspector', '/home/smartops/push/inspector', 'submenu', 'ops-push', '["检测者", "管理者"]'),
+-- 运维全表
+('ops-full', NULL, 'sidebar', 'smartops', '["操作者", "维护者", "检测者", "管理者"]'),
+('search-fill', '/home/smartops/search-fill', 'submenu', 'ops-full', '["操作者", "维护者", "检测者", "管理者"]'),
+('history', '/home/smartops/history', 'submenu', 'ops-full', '["维护者", "检测者", "管理者"]'),
+-- 备品备件
+('spare-parts', NULL, 'sidebar', 'smartops', '["维护者", "管理者"]'),
+('inventory', '/home/smartops/inventory', 'submenu', 'spare-parts', '["维护者", "管理者"]'),
+('in-out', '/home/smartops/in-out', 'submenu', 'spare-parts', '["维护者", "管理者"]');
 
 
 -- ====== 来源: schema-equipment.sql ======
@@ -120,7 +123,8 @@ CREATE TABLE IF NOT EXISTS offline_config_items (
     operationRole TEXT CHECK (operationRole IN ('操作者', '维护者', '检测者', '管理者')),
     createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
     updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (partId) REFERENCES offline_parts(id) ON DELETE CASCADE
+    FOREIGN KEY (partId) REFERENCES offline_parts(id) ON DELETE CASCADE,
+    UNIQUE(partId, category, itemName)
 );
 
 -- 运维策略表
@@ -149,7 +153,8 @@ CREATE TABLE IF NOT EXISTS offline_spare_parts (
     cycleDays INTEGER DEFAULT 0,
     createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
     updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (partId) REFERENCES offline_parts(id) ON DELETE CASCADE
+    FOREIGN KEY (partId) REFERENCES offline_parts(id) ON DELETE CASCADE,
+    UNIQUE(partId, itemName)
 );
 
 -- 运维数据记录表
