@@ -45,7 +45,8 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
       }
     }
 
-    const now = new Date().toISOString().slice(0, 19).replace('T', ' ')
+    const d = new Date()
+    const now = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`
     db.prepare(`
       UPDATE offline_spare_parts
       SET itemName = ?, model = ?, spec = ?, brand = ?, quantity = ?, price = ?, cycleDays = ?, updatedAt = ?

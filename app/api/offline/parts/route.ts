@@ -57,7 +57,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: '部件已存在', code: 'DUPLICATE' }, { status: 400 })
     }
 
-    const now = new Date().toISOString().slice(0, 19).replace('T', ' ')
+    const d = new Date()
+    const now = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`
     const result = db.prepare('INSERT INTO offline_parts (partName, createdAt, updatedAt) VALUES (?, ?, ?)').run(partName, now, now)
     return NextResponse.json({
       success: true,

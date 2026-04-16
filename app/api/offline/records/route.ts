@@ -127,7 +127,8 @@ export async function POST(request: NextRequest) {
     }
 
     // 使用本地时间（避免UTC与本地时区差异）
-    const recordTime = new Date().toISOString().slice(0, 19).replace('T', ' ')
+    const d = new Date()
+    const recordTime = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`
 
     const db = getDb()
     const result = db.prepare(`

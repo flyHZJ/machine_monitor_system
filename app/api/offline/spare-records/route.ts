@@ -121,7 +121,8 @@ export async function DELETE(request: NextRequest) {
     }
 
     // 恢复库存
-    const now = new Date().toISOString().slice(0, 19).replace('T', ' ')
+    const d = new Date()
+    const now = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`
     db.prepare('UPDATE offline_spare_parts SET quantity = quantity + 1, updatedAt = ? WHERE id = ?').run(now, record.spareId)
     // 删除记录
     db.prepare('DELETE FROM offline_spare_record WHERE id = ?').run(Number(id))
@@ -159,7 +160,8 @@ export async function POST(request: NextRequest) {
     }
 
     // 扣减库存
-    const now = new Date().toISOString().slice(0, 19).replace('T', ' ')
+    const d = new Date()
+    const now = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`
     db.prepare('UPDATE offline_spare_parts SET quantity = quantity - 1, updatedAt = ? WHERE id = ?').run(now, spareId)
 
     // 记录领用

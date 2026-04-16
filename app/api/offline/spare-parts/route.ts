@@ -67,7 +67,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: '该备件名称已存在', code: 'DUPLICATE_NAME' }, { status: 400 })
     }
 
-    const now = new Date().toISOString().slice(0, 19).replace('T', ' ')
+    const d = new Date()
+    const now = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`
     const result = db.prepare(`
       INSERT INTO offline_spare_parts (partId, itemName, model, spec, brand, quantity, price, cycleDays, createdAt, updatedAt)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
