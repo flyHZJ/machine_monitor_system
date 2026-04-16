@@ -33,6 +33,8 @@ export async function GET(request: NextRequest) {
     const department = searchParams.get('department') || ''
     const startDate = searchParams.get('startDate') || ''
     const endDate = searchParams.get('endDate') || ''
+    const itemId = searchParams.get('itemId')
+    const partId = searchParams.get('partId')
     const page = parseInt(searchParams.get('page') || '1')
     const pageSize = parseInt(searchParams.get('pageSize') || '14')
 
@@ -40,6 +42,14 @@ export async function GET(request: NextRequest) {
     let whereClause = '1=1'
     const params: any[] = []
 
+    if (itemId) {
+      whereClause += ' AND r.itemId = ?'
+      params.push(Number(itemId))
+    }
+    if (partId) {
+      whereClause += ' AND r.partId = ?'
+      params.push(Number(partId))
+    }
     if (partName) {
       whereClause += ' AND p.partName LIKE ?'
       params.push(`%${partName}%`)

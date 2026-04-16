@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Label } from "@/components/ui/label"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Switch } from "@/components/ui/switch"
-import { Plus, Trash2, Upload, Download, Pencil, X } from "lucide-react"
+import { Plus, Trash2, Upload, Download, Pencil, X, Bug } from "lucide-react"
 import { usePermissionCheck } from "@/app/hooks/usePermission"
 
 // 数据单位选项（按类别分组）
@@ -355,6 +355,7 @@ interface SparePart {
 export default function ConfigPage() {
   const { isChecking, hasPermission } = usePermissionCheck()
   const [parts, setParts] = useState<Part[]>([])
+  const [isRoot, setIsRoot] = useState(false)
   const [selectedPartId, setSelectedPartId] = useState<number | null>(null)
   const [selectedPartName, setSelectedPartName] = useState<string>("")
   const [newPartName, setNewPartName] = useState("")
@@ -410,6 +411,22 @@ export default function ConfigPage() {
   }, [parts])
 
   useEffect(() => { fetchParts() }, [fetchParts])
+
+  // 获取当前用户信息，检查是否为ROOT
+  useEffect(() => {
+    const fetchCurrentUser = async () => {
+      const token = localStorage.getItem("token")
+      if (!token) return
+      try {
+        const res = await fetch("/api/auth/me", { headers: { Authorization: `Bearer ${token}` } })
+        const data = await res.json()
+        if (data.success && data.data.userName === 'ROOT') {
+          setIsRoot(true)
+        }
+      } catch (e) { console.error("获取用户信息失败", e) }
+    }
+    fetchCurrentUser()
+  }, [])
 
   useEffect(() => {
     if (selectedPartId) fetchPartDetails(selectedPartId)
@@ -634,6 +651,32 @@ export default function ConfigPage() {
     } catch (error) { console.error("删除运维信息失败:", error) }
   }
 
+  // 测试用：将最后记录时间提前1天（供ROOT调试推送逻辑）
+  const handleResetRecordTime = async (itemId: number, partId: number) => {
+    if (!confirm("确定要将该项目的最后记录时间提前1天吗？")) return
+    try {
+      const token = localStorage.getItem("token")
+      // 获取该项目最新的记录
+      const recordsRes = await fetch(`/api/offline/records?itemId=${itemId}&partId=${partId}&pageSize=1`, { headers: { Authorization: `Bearer ${token}` } })
+      const recordsData = await recordsRes.json()
+      if (recordsData.success && recordsData.data.list.length > 0) {
+        const record = recordsData.data.list[0]
+        // 计算1天前的时间
+        const oneDayAgo = new Date()
+        oneDayAgo.setDate(oneDayAgo.getDate() - 1)
+        const oneDayAgoStr = oneDayAgo.toISOString().slice(0, 19).replace('T', ' ')
+        await fetch(`/api/offline/records/${record.id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ recordTime: oneDayAgoStr })
+        })
+        alert("已将该项目的最后记录时间提前1天")
+      } else {
+        alert("暂无记录，无法重置")
+      }
+    } catch (error) { console.error("重置记录时间失败:", error) }
+  }
+
   // 备件信息 - 保存
   const handleSaveSparePart = async () => {
     if (!selectedPartId || !editingSparePart.itemName) return
@@ -803,6 +846,9 @@ export default function ConfigPage() {
                           <TableCell className="flex gap-1">
                             <Button variant="ghost" size="sm" onClick={() => openMaintenanceEdit(item)}><Pencil className="h-4 w-4" /></Button>
                             <Button variant="ghost" size="sm" className="text-red-600" onClick={() => handleDeleteMaintenanceItem(item.id)}><Trash2 className="h-4 w-4" /></Button>
+                            {isRoot && (
+                              <Button variant="ghost" size="sm" title="测试：提前1天" onClick={() => handleResetRecordTime(item.id, item.partId)}><Bug className="h-4 w-4" /></Button>
+                            )}
                           </TableCell>
                         </TableRow>
                       ))}
