@@ -664,7 +664,7 @@ export default function ConfigPage() {
         // 从当前记录时间再往前推1天
         const currentTime = new Date(record.recordTime)
         currentTime.setDate(currentTime.getDate() - 1)
-        const newTimeStr = currentTime.toISOString().slice(0, 19).replace('T', ' ')
+        const newTimeStr = `${currentTime.getFullYear()}-${String(currentTime.getMonth()+1).padStart(2,'0')}-${String(currentTime.getDate()).padStart(2,'0')} ${String(currentTime.getHours()).padStart(2,'0')}:${String(currentTime.getMinutes()).padStart(2,'0')}:${String(currentTime.getSeconds()).padStart(2,'0')}`
         await fetch(`/api/offline/records/${record.id}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
