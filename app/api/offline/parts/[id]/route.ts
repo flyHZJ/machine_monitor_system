@@ -79,7 +79,8 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     }
 
     const db = getDb()
-    db.prepare('UPDATE offline_parts SET partName = ?, updatedAt = CURRENT_TIMESTAMP WHERE id = ?').run(partName, Number(id))
+    const now = new Date().toISOString().slice(0, 19).replace('T', ' ')
+    db.prepare('UPDATE offline_parts SET partName = ?, updatedAt = ? WHERE id = ?').run(partName, now, Number(id))
     return NextResponse.json({ success: true, message: '更新成功' })
   } catch (error) {
     console.error('更新部件失败:', error)

@@ -100,6 +100,39 @@ export async function GET(request: NextRequest) {
   }
 }
 
+export async function DELETE(request: NextRequest) {
+  const auth = await verifyRequest(request)
+  if (!auth.success) {
+    return NextResponse.json({ success: false, error: auth.error, code: auth.code }, { status: auth.status })
+  }
+
+  try {
+    const { searchParams } = new URL(request.url)
+    const id = searchParams.get('id')
+    if (!id) {
+      return NextResponse.json({ success: false, error: '缺少id参数', code: 'MISSING_PARAMS' }, { status: 400 })
+    }
+
+    const db = getDb()
+    // 获取领用记录以恢复库存
+    const record = db.prepare('SELECT * FROM offline_spare_record WHERE id = ?').get(Number(id)) as any
+    if (!record) {
+      return NextResponse.json({ success: false, error: '记录不存在', code: 'NOT_FOUND' }, { status: 404 })
+    }
+
+    // 恢复库存
+    const now = new Date().toISOString().slice(0, 19).replace('T', ' ')
+    db.prepare('UPDATE offline_spare_parts SET quantity = quantity + 1, updatedAt = ? WHERE id = ?').run(now, record.spareId)
+    // 删除记录
+    db.prepare('DELETE FROM offline_spare_record WHERE id = ?').run(Number(id))
+
+    return NextResponse.json({ success: true, message: '删除成功' })
+  } catch (error) {
+    console.error('删除备件领用记录失败:', error)
+    return NextResponse.json({ success: false, error: '服务器错误', code: 'SERVER_ERROR' }, { status: 500 })
+  }
+}
+
 export async function POST(request: NextRequest) {
   const auth = await verifyRequest(request)
   if (!auth.success) {

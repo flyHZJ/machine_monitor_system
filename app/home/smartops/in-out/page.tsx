@@ -1,13 +1,13 @@
 "use client"
 
-import { useState, useCallback } from "react"
+import { useState, useCallback, useEffect } from "react"
 import { MainLayout } from "@/app/components/main-layout"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { ArrowLeftRight, Search, RotateCcw, ChevronLeft, ChevronRight } from "lucide-react"
+import { ArrowLeftRight, Search, RotateCcw, ChevronLeft, ChevronRight, Trash2 } from "lucide-react"
 import { usePermissionCheck } from "@/app/hooks/usePermission"
 
 interface SpareRecord {
@@ -39,6 +39,23 @@ export default function InOutPage() {
   const [pagination, setPagination] = useState<Pagination>({ page: 1, pageSize: 14, total: 0, totalPages: 0 })
   const [searchParams, setSearchParams] = useState({ partName: "", itemName: "", recordUser: "", department: "", startDate: "", endDate: "" })
   const [pageSizeOptions] = useState([14, 28, 50, 100])
+  const [isRoot, setIsRoot] = useState(false)
+
+  // 获取当前用户，判断是否为超级管理员
+  useEffect(() => {
+    const fetchCurrentUser = async () => {
+      const token = localStorage.getItem("token")
+      if (!token) return
+      try {
+        const res = await fetch("/api/auth/me", { headers: { Authorization: `Bearer ${token}` } })
+        const data = await res.json()
+        if (data.success && data.data.userName === "ROOT") {
+          setIsRoot(true)
+        }
+      } catch (error) { console.error("获取用户信息失败:", error) }
+    }
+    fetchCurrentUser()
+  }, [])
 
   const fetchRecords = useCallback(async () => {
     setLoading(true)
@@ -67,6 +84,23 @@ export default function InOutPage() {
   const handleSearch = () => { setPagination(prev => ({ ...prev, page: 1 })); fetchRecords() }
   const handleReset = () => { setSearchParams({ partName: "", itemName: "", recordUser: "", department: "", startDate: "", endDate: "" }); setPagination(prev => ({ ...prev, page: 1 })) }
   const handlePageChange = (page: number) => setPagination(prev => ({ ...prev, page }))
+
+  const handleDeleteRecord = async (id: number) => {
+    if (!confirm("确定要删除该领用记录吗？库存将自动恢复。")) return
+    try {
+      const token = localStorage.getItem("token")
+      const res = await fetch(`/api/offline/spare-records?id=${id}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` }
+      })
+      const data = await res.json()
+      if (data.success) {
+        fetchRecords()
+      } else {
+        alert(data.error)
+      }
+    } catch (error) { console.error("删除记录失败:", error) }
+  }
 
   if (isChecking) return <div className="h-screen flex items-center justify-center"><div>检查权限中...</div></div>
   if (!hasPermission) return <div className="h-screen flex items-center justify-center"><div>无权限访问</div></div>
@@ -106,16 +140,18 @@ export default function InOutPage() {
                   <TableHead>记录人</TableHead><TableHead>记录部门</TableHead><TableHead>备件型号</TableHead>
                   <TableHead>品牌</TableHead><TableHead>指标</TableHead><TableHead>数目(件)</TableHead>
                   <TableHead>价格(元)</TableHead><TableHead>周期(天)</TableHead>
+                  {isRoot && <TableHead className="w-20">操作</TableHead>}
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {loading ? <TableRow><TableCell colSpan={11} className="text-center py-8">加载中...</TableCell></TableRow> :
-                 records.length === 0 ? <TableRow><TableCell colSpan={11} className="text-center py-8">暂无数据</TableCell></TableRow> :
+                {loading ? <TableRow><TableCell colSpan={12} className="text-center py-8">加载中...</TableCell></TableRow> :
+                 records.length === 0 ? <TableRow><TableCell colSpan={12} className="text-center py-8">暂无数据</TableCell></TableRow> :
                  records.map(r => <TableRow key={r.id} className="hover:bg-muted/30">
                    <TableCell>{r.partName}</TableCell><TableCell>{r.itemName}</TableCell><TableCell>{r.recordTime}</TableCell>
                    <TableCell>{r.recordUserName}</TableCell><TableCell>{r.recordDepartment}</TableCell>
                    <TableCell>{r.model}</TableCell><TableCell>{r.brand}</TableCell><TableCell>{r.spec}</TableCell>
                    <TableCell>{r.remainQuantity}</TableCell><TableCell>{r.price}</TableCell><TableCell>{r.cycleDays}</TableCell>
+                   {isRoot && <TableCell><Button variant="ghost" size="sm" className="text-red-600" onClick={() => handleDeleteRecord(r.id)}><Trash2 className="h-4 w-4" /></Button></TableCell>}
                  </TableRow>)}
               </TableBody>
             </Table>

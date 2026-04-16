@@ -46,11 +46,12 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
       }
     }
 
+    const now = new Date().toISOString().slice(0, 19).replace('T', ' ')
     db.prepare(`
       UPDATE offline_config_items
-      SET itemName = ?, dataType = ?, dataUnit = ?, initialValue = ?, remark = ?, operationRole = ?, updatedAt = CURRENT_TIMESTAMP
+      SET itemName = ?, dataType = ?, dataUnit = ?, initialValue = ?, remark = ?, operationRole = ?, updatedAt = ?
       WHERE id = ?
-    `).run(itemName, dataType, dataUnit, initialValue, remark, operationRole, Number(id))
+    `).run(itemName, dataType, dataUnit, initialValue, remark, operationRole, now, Number(id))
 
     return NextResponse.json({ success: true, message: '更新成功' })
   } catch (error) {
