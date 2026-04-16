@@ -693,41 +693,21 @@ export async function POST(request: NextRequest) {
 
 ---
 
-### 2.7 更新数据库加载逻辑（可选）
+### 2.7 更新数据库加载逻辑（已自动化，无需手动修改）
 
 **文件**：`app/lib/db.ts`
 
-如果创建了独立的 `schema-{模块名}.sql` 文件，需要在 `initializeSchema()` 中加载：
-
-```typescript
-function initializeSchema(): void {
-  try {
-    // 加载主Schema文件
-    const schemaPath = join(process.cwd(), 'schema.sql')
-    const schema = readFileSync(schemaPath, 'utf-8')
-    dbInstance!.exec(schema)
-
-    // 加载{模块名}模块Schema（如果存在）
-    const moduleSchemaPath = join(process.cwd(), 'schema-{模块名}.sql')
-    if (existsSync(moduleSchemaPath)) {
-      const moduleSchema = readFileSync(moduleSchemaPath, 'utf-8')
-      dbInstance!.exec(moduleSchema)
-      console.log('{模块名}模块Schema初始化完成')
-    }
-
-    console.log('数据库Schema初始化完成')
-  } catch (error) {
-    console.error('数据库Schema初始化失败:', error)
-    throw error
-  }
-}
-```
-
-**注意**：需要导入 `existsSync`：
-
-```typescript
-import { readFileSync, existsSync } from 'fs'
-```
+> **重要**：自 Schema 自动合并机制引入后，`db.ts` 已具备自动加载能力，**开发新模块时不需要再手动修改 `db.ts`**。
+>
+> 自动加载逻辑如下：
+>
+> 1. `db.ts` 启动时**优先加载 `schema-all.sql`**（合并后的完整 Schema）
+> 2. 若 `schema-all.sql` 不存在，则自动回退到**增量加载模式**：依次加载 `schema.sql` + 所有 `schema-*.sql` 文件
+> 3. `npm run dev` 和 `npm run build` 会在启动前**自动执行合并脚本**，确保 `schema-all.sql` 始终是最新的
+>
+> 因此，你只需要做一件事：**创建 `schema-{模块名}.sql` 文件并放在项目根目录**，其余由自动化流程处理。
+>
+> 最终交付前，可运行 `npm run consolidate` 手动生成干净的 `schema-all.sql`。
 
 ---
 

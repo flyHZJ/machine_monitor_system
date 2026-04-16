@@ -109,6 +109,15 @@
 | createdAt | DATETIME | 创建时间 |
 | updatedAt | DATETIME | 更新时间 |
 
+### 增量 Schema 管理
+
+自引入自动合并机制后，数据库 Schema 采用**增量开发 + 自动合并**模式：
+
+1. **基础 Schema**：`schema.sql` 存放核心表（`user_info`、`menu_permissions` 等），**禁止直接修改**
+2. **增量 Schema**：每个新模块在项目根目录创建独立的 `schema-{模块名}.sql` 文件（如 `schema-equipment.sql`），使用 `CREATE TABLE IF NOT EXISTS` 语法
+3. **自动合并**：`scripts/consolidate-schema.ts` 会按文件名排序合并所有 `schema-*.sql`（`schema-all.sql` 除外），生成 `schema-all.sql`
+4. **自动加载**：`npm run dev` / `npm run build` 启动前自动执行合并；`db.ts` 启动时优先加载 `schema-all.sql`，不存在时回退到增量加载模式
+
 ### 初始数据
 
 - **超级管理员**：用户名 `ROOT`，密码 `SUNRISE1`，角色 `管理者`，部门 `系统内置`
@@ -186,7 +195,9 @@ machine_monitor_system/
 │   ├── dev-logs/                 # 开发日志
 │   ├── api/                      # 接口文档
 │   └── project-overview.md        # 本文档
-├── schema.sql                    # 数据库 Schema
+├── schema.sql                    # 基础数据库 Schema
+├── schema-equipment.sql          # 设备管理模块增量 Schema（示例）
+├── schema-all.sql                # 自动合并的完整 Schema（由 consolidate-schema.ts 生成）
 ├── tailwind.config.ts           # （无，Tailwind v4 使用 CSS-first 配置）
 └── package.json
 ```
