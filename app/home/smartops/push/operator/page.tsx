@@ -1,5 +1,5 @@
 "use client"
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect, useCallback, Fragment } from "react"
 import { MainLayout } from "@/app/components/main-layout"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -113,8 +113,8 @@ function PushPageComponent({ role, title }: { role: string, title: string }) {
                   <TableRow><TableCell colSpan={4} className="text-center py-8">暂无待填写项</TableCell></TableRow>
                 ) : (
                   pushList.map(item => (
-                    <>
-                      <TableRow key={item.configItemId} className="hover:bg-muted/30">
+                    <Fragment key={item.configItemId}>
+                      <TableRow className="hover:bg-muted/30">
                         <TableCell>
                           <Button variant="ghost" size="sm" onClick={() => setExpandedId(expandedId === item.configItemId ? null : item.configItemId)}>
                             {expandedId === item.configItemId ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
@@ -137,7 +137,7 @@ function PushPageComponent({ role, title }: { role: string, title: string }) {
                           </TableCell>
                         </TableRow>
                       )}
-                    </>
+                    </Fragment>
                   ))
                 )}
               </TableBody>
