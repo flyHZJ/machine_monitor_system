@@ -565,8 +565,8 @@ export default function ConfigPage() {
       const strategies = editingMaintenanceItem.strategies || []
       if (strategies.length === 0) { alert("数字量必须至少配置一个阈值区间"); return }
       for (const s of strategies) {
-        if (s.frequencyDays < 1 || !Number.isInteger(s.frequencyDays)) {
-          alert("检查频次必须为正整数"); return
+        if (s.frequencyDays < 0 || !Number.isInteger(s.frequencyDays)) {
+          alert("下次间隔必须为非负整数"); return
         }
       }
     }
@@ -972,11 +972,11 @@ export default function ConfigPage() {
                 <div className="flex items-center justify-between">
                   <Label>运维策略配置（阈值区间）（必填）</Label>
                   <div className="flex gap-2">
-                    <Button variant="outline" size="sm" onClick={removeLastThresholdRange}><Trash2 className="h-4 w-4 mr-1" />删除区间</Button>
                     <Button variant="outline" size="sm" onClick={addThresholdRange}><Plus className="h-4 w-4 mr-1" />增加区间</Button>
+                    <Button variant="outline" size="sm" onClick={removeLastThresholdRange} disabled={(editingMaintenanceItem.strategies || []).length <= 1}><Trash2 className="h-4 w-4 mr-1" />删除区间</Button>
                   </div>
                 </div>
-                <p className="text-sm text-muted-foreground">设置多个阈值区间：当检测值 ≤ 阈值时，按对应频次推送（阈值从小到大排序，仅最后一行可编辑）</p>
+                <p className="text-sm text-muted-foreground">设置多个阈值区间：当检测值 ≤ 阈值时，按对应间隔推送（阈值从小到大排序，仅最后一行可编辑）</p>
                 {(editingMaintenanceItem.strategies || []).map((s, index) => {
                   const strategies = editingMaintenanceItem.strategies || []
                   const isLastRow = index === strategies.length - 1
@@ -992,18 +992,19 @@ export default function ConfigPage() {
                         onChange={(e) => isLastRow && updateThresholdRange(index, 'threshold', e.target.value)}
                         onBlur={(e) => isLastRow && validateThresholdOnBlur(index, e.target.value)}
                       />
-                      <span className="text-sm w-20">检查频次</span>
+                      <span className="text-sm w-24">下次间隔</span>
                       <Input
                         type="number"
-                        min={1}
+                        min={0}
                         className="w-24"
-                        value={s.frequencyDays ?? 1}
+                        value={s.frequencyDays ?? 0}
                         onChange={(e) => updateThresholdRange(index, 'frequencyDays', e.target.value)}
                       />
                       <span className="text-sm">天</span>
                     </div>
                   )
                 })}
+                <p className="text-xs text-muted-foreground">间隔为0表示不限制，需手动触发</p>
               </div>
             )}
 
