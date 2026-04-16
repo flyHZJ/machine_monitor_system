@@ -19,7 +19,7 @@ const DATA_UNIT_OPTIONS = [
   {
     label: '无量纲',
     options: [
-      { value: '', label: '空（无单位）' },
+      { value: '无', label: '无' },
       { value: '1', label: '1（倍数）' },
       { value: '%', label: '%（百分比）' },
       { value: '‰', label: '‰（千分比）' },
@@ -459,9 +459,9 @@ export default function ConfigPage() {
 
   // 打开新增/编辑弹窗
   const openBasicAdd = () => { setEditingBasicId(null); setEditingBasicItem({}); setBasicDialogOpen(true) }
-  const openBasicEdit = (item: ConfigItem) => { setEditingBasicId(item.id); setEditingBasicItem({ ...item }); setBasicDialogOpen(true) }
+  const openBasicEdit = (item: ConfigItem) => { setEditingBasicId(item.id); setEditingBasicItem({ ...item, dataUnit: item.dataUnit || '无' }); setBasicDialogOpen(true) }
   const openMaintenanceAdd = () => { setEditingMaintenanceId(null); setEditingMaintenanceItem({ strategies: [] }); setMaintenanceDialogOpen(true) }
-  const openMaintenanceEdit = (item: ConfigItem & { strategies: Strategy[] }) => { setEditingMaintenanceId(item.id); setEditingMaintenanceItem({ ...item }); setMaintenanceDialogOpen(true) }
+  const openMaintenanceEdit = (item: ConfigItem & { strategies: Strategy[] }) => { setEditingMaintenanceId(item.id); setEditingMaintenanceItem({ ...item, dataUnit: item.dataUnit || '无' }); setMaintenanceDialogOpen(true) }
   const openSpareAdd = () => { setEditingSpareId(null); setEditingSparePart({}); setSpareDialogOpen(true) }
   const openSpareEdit = (sp: SparePart) => { setEditingSpareId(sp.id); setEditingSparePart({ ...sp }); setSpareDialogOpen(true) }
 
