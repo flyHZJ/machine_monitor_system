@@ -115,3 +115,9 @@ machine_monitor_system/
 ├── schema.sql                    # 数据库 Schema
 └── package.json
 ```
+
+## Git 工作目录说明
+
+- **项目根目录**即为当前工作目录 `machine_monitor_system/`，所有 git 命令应在此目录下直接执行。
+- **不要执行** `cd machine_monitor_system`，因为当前目录已经是项目根目录，再次进入会报 `No such file or directory`。
+- 若不确定当前路径，先执行 `pwd` 确认是否位于 `.../machine_monitor_system` 下。
