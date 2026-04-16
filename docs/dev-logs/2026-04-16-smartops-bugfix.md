@@ -49,7 +49,13 @@
 - **问题3**: 布尔量和字符串类型不应该有单位选项
 - **解决**: 非数字量类型强制显示"无单位（布尔量和字符串不支持单位）"的禁用状态
 
+### 6. 修复单位下拉空值错误
+- **问题**: 选择数字量时 Select.Item 出现空值错误
+- **原因**: shadcn/ui 的 Select.Item 不允许 value 为空字符串
+- **解决**: 将空单位选项从 `value: ''` 改为 `value: '无'`，编辑时也将空值规范化为 '无'
+
 ## Git提交记录
 - `aa75ad7` fix(smartops): add edit, duplicate check, multi-range strategies, type-specific inputs
 - `334bffe` fix(smartops): unit dropdown, boolean strategy label, duplicate check
 - `9dce6c3` chore: regenerate schema-all.sql after consolidation
+- `32a6cd1` fix(smartops): replace empty string unit value with '无'
