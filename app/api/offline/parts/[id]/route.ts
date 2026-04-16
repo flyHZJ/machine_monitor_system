@@ -43,11 +43,12 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     const maintenanceStrategies = db.prepare(`
       SELECT * FROM offline_maintenance_strategy
       WHERE configItemId IN (SELECT id FROM offline_config_items WHERE partId = ? AND category = 'maintenance')
+      ORDER BY threshold ASC
     `).all(Number(id)) as any[]
-    // 将策略分组到对应的配置项
+    // 将策略分组到对应的配置项（按阈值排序）
     const maintenanceItems = maintenanceConfigItems.map(item => ({
       ...item,
-      strategies: maintenanceStrategies.filter(s => s.configItemId === item.id)
+      strategies: maintenanceStrategies.filter(s => s.configItemId === item.id).sort((a, b) => a.threshold - b.threshold)
     }))
     // 获取备件信息
     const spareParts = db.prepare('SELECT * FROM offline_spare_parts WHERE partId = ?').all(Number(id))
