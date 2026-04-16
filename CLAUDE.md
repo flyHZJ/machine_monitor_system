@@ -3,7 +3,7 @@
 > 项目全景文档（架构、模块状态、完整 API 清单、目录结构）请见 [docs/project-overview.md](./docs/project-overview.md)。
 >
 > **新模块开发指南**：开发新模块时，请参考 [docs/module-development-guide.md](./docs/module-development-guide.md)，包含完整的开发流程、代码模板和示例（设备管理模块）。
-> **父目录规范速查**：父目录 [../../CLAUDE.md](../../CLAUDE.md) 是本文件的精简版，包含最常用的开发规范速查。详细内容请参考本文档及 docs/ 下的各专项文档。父目录 [../../CLAUDE.md](../../CLAUDE.md) 是本文件的精简版，包含最常用的开发规范速查。详细内容请参考本文档及 docs/ 下的各专项文档。
+> **父目录规范速查**：父目录 [../../CLAUDE.md](../../CLAUDE.md) 是本文件的精简版，包含最常用的开发规范速查。详细内容请参考本文档及 docs/ 下的各专项文档。
 
 ---
 
@@ -112,8 +112,14 @@ machine_monitor_system/
 ├── docs/
 │   ├── dev-logs/                 # 开发日志
 │   ├── api/                      # 接口文档
-│   └── project-overview.md       # 项目全景文档
-├── schema.sql                    # 数据库 Schema
+│   ├── project-overview.md       # 项目全景文档
+│   └── module-development-guide.md # 新模块开发指南
+├── scripts/
+│   ├── consolidate-schema.ts     # Schema 合并脚本
+│   └── init-equipment-permissions.ts # 设备模块权限初始化
+├── schema.sql                    # 基础 Schema（含 user_info、menu_permissions）
+├── schema-equipment.sql          # 设备管理模块建表（增量）
+├── schema-all.sql                # 合并后的完整 Schema（自动生成）
 └── package.json
 ```
 
@@ -122,3 +128,21 @@ machine_monitor_system/
 - **项目根目录**即为当前工作目录 `machine_monitor_system/`，所有 git 命令应在此目录下直接执行。
 - **不要执行** `cd machine_monitor_system`，因为当前目录已经是项目根目录，再次进入会报 `No such file or directory`。
 - 若不确定当前路径，先执行 `pwd` 确认是否位于 `.../machine_monitor_system` 下。
+
+## 数据库 Schema 管理规范
+
+### 增量建表原则
+新模块涉及数据库表时，每个模块在项目根目录创建一个独立的 `schema-{模块名}.sql` 文件（如 `schema-equipment.sql`），使用 `CREATE TABLE IF NOT EXISTS` 语法。**不要直接修改 `schema.sql`**，保持其为基础 Schema。
+
+### 自动合并机制
+- `scripts/consolidate-schema.ts` 会将所有 `schema-*.sql`（`schema-all.sql` 除外）按文件名排序合并，生成 `schema-all.sql`。
+- `npm run dev` 和 `npm run build` **自动先执行合并**，再启动构建，确保始终使用最新的完整 Schema。
+- `db.ts` 启动时优先加载 `schema-all.sql`；若不存在则回退到增量加载模式（`schema.sql` + 各 `schema-*.sql`）。
+- 最终交付前运行 `npm run consolidate` 生成干净的 `schema-all.sql`。
+
+### 建表文件命名
+| 文件 | 说明 |
+|------|------|
+| `schema.sql` | 基础 Schema（user_info、menu_permissions 等核心表） |
+| `schema-{模块}.sql` | 各模块增量建表（如 equipment、production） |
+| `schema-all.sql` | 自动合并生成的完整 Schema（不手动编辑） |

@@ -49,24 +49,39 @@ export function getDb(): Database.Database {
 
 /**
  * 初始化数据库Schema
- * 读取schema.sql文件并执行
+ * 优先加载 schema-all.sql（合并后的完整 Schema）；
+ * 若不存在则回退到增量加载：schema.sql + 所有 schema-*.sql 文件。
  */
 function initializeSchema(): void {
   try {
-    // 加载主Schema文件
-    const schemaPath = join(process.cwd(), 'schema.sql')
-    const schema = readFileSync(schemaPath, 'utf-8')
-    dbInstance!.exec(schema)
+    const projectRoot = process.cwd()
+    const allSchemaPath = join(projectRoot, 'schema-all.sql')
 
-    // 加载设备管理模块Schema（如果存在）
-    const equipmentSchemaPath = join(process.cwd(), 'schema-equipment.sql')
-    if (existsSync(equipmentSchemaPath)) {
-      const equipmentSchema = readFileSync(equipmentSchemaPath, 'utf-8')
-      dbInstance!.exec(equipmentSchema)
-      console.log('设备管理模块Schema初始化完成')
+    if (existsSync(allSchemaPath)) {
+      // 优先使用合并后的完整 Schema
+      const schema = readFileSync(allSchemaPath, 'utf-8')
+      dbInstance!.exec(schema)
+      console.log('Schema初始化完成（schema-all.sql）')
+    } else {
+      // 回退：加载主 Schema + 所有增量 schema-*.sql 文件
+      const mainSchemaPath = join(projectRoot, 'schema.sql')
+      if (existsSync(mainSchemaPath)) {
+        const schema = readFileSync(mainSchemaPath, 'utf-8')
+        dbInstance!.exec(schema)
+      }
+
+      // 自动加载所有增量 Schema 文件（如 schema-equipment.sql）
+      const files = require('fs').readdirSync(projectRoot)
+      files
+        .filter((f: string) => f.startsWith('schema-') && f.endsWith('.sql') && f !== 'schema-all.sql' && f !== 'schema.sql')
+        .forEach((f: string) => {
+          const content = readFileSync(join(projectRoot, f), 'utf-8')
+          dbInstance!.exec(content)
+          console.log(`增量Schema加载: ${f}`)
+        })
+
+      console.log('Schema初始化完成（增量模式）')
     }
-
-    console.log('数据库Schema初始化完成')
   } catch (error) {
     console.error('数据库Schema初始化失败:', error)
     throw error

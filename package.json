@@ -3,12 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "tsx scripts/consolidate-schema.ts && next dev",
+    "build": "tsx scripts/consolidate-schema.ts && next build",
     "start": "next start",
     "lint": "eslint",
     "init-admin": "tsx scripts/init-admin.ts",
     "init-equipment": "tsx scripts/init-equipment-permissions.ts",
+    "consolidate": "tsx scripts/consolidate-schema.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {
