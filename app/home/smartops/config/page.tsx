@@ -6,13 +6,315 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue, SelectLabel } from "@/components/ui/select"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Switch } from "@/components/ui/switch"
 import { Plus, Trash2, Upload, Download, Pencil, X } from "lucide-react"
 import { usePermissionCheck } from "@/app/hooks/usePermission"
+
+// 数据单位选项（按类别分组）
+const DATA_UNIT_OPTIONS = [
+  {
+    label: '无量纲',
+    options: [
+      { value: '', label: '空（无单位）' },
+      { value: '1', label: '1（倍数）' },
+      { value: '%', label: '%（百分比）' },
+      { value: '‰', label: '‰（千分比）' },
+      { value: 'ppm', label: 'ppm（百万分之一）' },
+      { value: 'ppb', label: 'ppb（十亿分之一）' },
+    ],
+  },
+  {
+    label: '长度单位',
+    options: [
+      { value: 'm', label: '米（m）' },
+      { value: 'cm', label: '厘米（cm）' },
+      { value: 'mm', label: '毫米（mm）' },
+      { value: 'um', label: '微米（μm）' },
+      { value: 'nm', label: '纳米（nm）' },
+      { value: 'km', label: '千米（km）' },
+      { value: 'in', label: '英寸（in）' },
+      { value: 'ft', label: '英尺（ft）' },
+    ],
+  },
+  {
+    label: '质量单位',
+    options: [
+      { value: 't', label: '吨（t）' },
+      { value: 'Kg', label: '千克（kg）' },
+      { value: 'g', label: '克（g）' },
+      { value: 'mg', label: '毫克（mg）' },
+      { value: 'ug', label: '微克（μg）' },
+      { value: 'lb', label: '磅（lb）' },
+    ],
+  },
+  {
+    label: '时间单位',
+    options: [
+      { value: 'year', label: '年（year）' },
+      { value: 'month', label: '月（month）' },
+      { value: 'day', label: '日（day）' },
+      { value: 'hour', label: '时（hour）' },
+      { value: 'minute', label: '分（min）' },
+      { value: 's', label: '秒（s）' },
+      { value: 'ms', label: '毫秒（ms）' },
+      { value: 'us', label: '微秒（μs）' },
+      { value: 'ns', label: '纳秒（ns）' },
+    ],
+  },
+  {
+    label: '速度单位',
+    options: [
+      { value: 'rpm', label: '转/分钟（r/min）' },
+      { value: 'rps', label: '转/秒（r/s）' },
+      { value: 'Km/h', label: '公里/小时（km/h）' },
+      { value: 'm/s', label: '米/秒（m/s）' },
+      { value: 'mm/s', label: '毫米/秒（mm/s）' },
+      { value: 'mm/min', label: '毫米/分钟（mm/min）' },
+      { value: 'm/min', label: '米/分钟（m/min）' },
+      { value: '°/s', label: '度/秒（°/s）' },
+      { value: 'rad/s', label: '弧度/秒（rad/s）' },
+    ],
+  },
+  {
+    label: '加速度单位',
+    options: [
+      { value: 'm/s^2', label: '米/秒²（m/s²）' },
+      { value: 'mm/s^2', label: '毫米/秒²（mm/s²）' },
+      { value: '°/s^2', label: '度/秒²（°/s²）' },
+      { value: 'rad/s^2', label: '弧度/秒²（rad/s²）' },
+      { value: 'g', label: '重力加速度（g）' },
+    ],
+  },
+  {
+    label: '力单位',
+    options: [
+      { value: 'KN', label: '千牛（kN）' },
+      { value: 'N', label: '牛（N）' },
+      { value: 'mN', label: '毫牛（mN）' },
+      { value: 'uN', label: '微牛（μN）' },
+      { value: 'kgf', label: '千克力（kgf）' },
+      { value: 'lbf', label: '磅力（lbf）' },
+    ],
+  },
+  {
+    label: '力矩单位',
+    options: [
+      { value: 'N*m', label: '牛米（N·m）' },
+      { value: 'mN*m', label: '毫牛米（mN·m）' },
+      { value: 'kN*m', label: '千牛米（kN·m）' },
+      { value: 'kgf*m', label: '千克力米（kgf·m）' },
+    ],
+  },
+  {
+    label: '压力单位',
+    options: [
+      { value: 'Mpa', label: '兆帕（MPa）' },
+      { value: 'Kpa', label: '千帕（kPa）' },
+      { value: 'pa', label: '帕（Pa）' },
+      { value: 'bar', label: '巴（bar）' },
+      { value: 'mbar', label: '毫巴（mbar）' },
+      { value: 'psi', label: '磅/平方英寸（psi）' },
+      { value: 'atm', label: '标准大气压（atm）' },
+      { value: 'mmHg', label: '毫米汞柱（mmHg）' },
+    ],
+  },
+  {
+    label: '流量单位',
+    options: [
+      { value: 'm³/h', label: '立方米/小时（m³/h）' },
+      { value: 'm³/min', label: '立方米/分钟（m³/min）' },
+      { value: 'L/min', label: '升/分钟（L/min）' },
+      { value: 'L/s', label: '升/秒（L/s）' },
+      { value: 'mL/min', label: '毫升/分钟（mL/min）' },
+      { value: 'gal/min', label: '加仑/分钟（gal/min）' },
+    ],
+  },
+  {
+    label: '温度单位',
+    options: [
+      { value: '℃', label: '摄氏度（℃）' },
+      { value: '℉', label: '华氏度（℉）' },
+      { value: 'K', label: '开尔文（K）' },
+    ],
+  },
+  {
+    label: '频率单位',
+    options: [
+      { value: 'MHz', label: '兆赫兹（MHz）' },
+      { value: 'KHz', label: '千赫兹（kHz）' },
+      { value: 'Hz', label: '赫兹（Hz）' },
+      { value: 'GHz', label: '吉赫兹（GHz）' },
+    ],
+  },
+  {
+    label: '角度单位',
+    options: [
+      { value: 'deg', label: '度（deg）' },
+      { value: 'rad', label: '弧度（rad）' },
+      { value: '"', label: '秒（″）' },
+      { value: "'", label: '分（′）' },
+      { value: 'r', label: '转（r）' },
+    ],
+  },
+  {
+    label: '容量单位',
+    options: [
+      { value: 'L', label: '升（L）' },
+      { value: 'mL', label: '毫升（mL）' },
+      { value: 'm³', label: '立方米（m³）' },
+      { value: 'cm³', label: '立方厘米（cm³）' },
+      { value: 'gal', label: '加仑（gal）' },
+    ],
+  },
+  {
+    label: '功率单位',
+    options: [
+      { value: 'KW', label: '千瓦（kW）' },
+      { value: 'W', label: '瓦特（W）' },
+      { value: 'mW', label: '毫瓦（mW）' },
+      { value: 'MW', label: '兆瓦（MW）' },
+      { value: 'PS', label: '马力（PS）' },
+    ],
+  },
+  {
+    label: '电压单位',
+    options: [
+      { value: 'KV', label: '千伏（kV）' },
+      { value: 'V', label: '伏特（V）' },
+      { value: 'mV', label: '毫伏（mV）' },
+      { value: 'uV', label: '微伏（μV）' },
+    ],
+  },
+  {
+    label: '电流单位',
+    options: [
+      { value: 'KA', label: '千安（kA）' },
+      { value: 'A', label: '安培（A）' },
+      { value: 'mA', label: '毫安（mA）' },
+      { value: 'uA', label: '微安（μA）' },
+    ],
+  },
+  {
+    label: '电阻单位',
+    options: [
+      { value: 'MΩ', label: '兆欧（MΩ）' },
+      { value: 'kΩ', label: '千欧（kΩ）' },
+      { value: 'Ω', label: '欧姆（Ω）' },
+      { value: 'mΩ', label: '毫欧（mΩ）' },
+    ],
+  },
+  {
+    label: '电容单位',
+    options: [
+      { value: 'F', label: '法拉（F）' },
+      { value: 'mF', label: '毫法（mF）' },
+      { value: 'uF', label: '微法（μF）' },
+      { value: 'nF', label: '纳法（nF）' },
+      { value: 'pF', label: '皮法（pF）' },
+    ],
+  },
+  {
+    label: '电感单位',
+    options: [
+      { value: 'H', label: '亨利（H）' },
+      { value: 'mH', label: '毫亨（mH）' },
+      { value: 'uH', label: '微亨（μH）' },
+    ],
+  },
+  {
+    label: '能量单位',
+    options: [
+      { value: 'KJ', label: '千焦耳（kJ）' },
+      { value: 'J', label: '焦耳（J）' },
+      { value: 'mJ', label: '毫焦耳（mJ）' },
+      { value: 'Wh', label: '瓦时（Wh）' },
+      { value: 'KWh', label: '千瓦时（kWh）' },
+      { value: 'cal', label: '卡（cal）' },
+      { value: 'kcal', label: '千卡（kcal）' },
+    ],
+  },
+  {
+    label: '刚度单位',
+    options: [
+      { value: 'N/um', label: '牛每微米（N/μm）' },
+      { value: 'N/mm', label: '牛每毫米（N/mm）' },
+      { value: 'KN/mm', label: '千牛每毫米（kN/mm）' },
+    ],
+  },
+  {
+    label: '粘度单位',
+    options: [
+      { value: 'Pa*s', label: '帕秒（Pa·s）' },
+      { value: 'mPa*s', label: '毫帕秒（mPa·s）' },
+      { value: 'cP', label: '厘泊（cP）' },
+    ],
+  },
+  {
+    label: '密度单位',
+    options: [
+      { value: 'g/cm³', label: '克/立方厘米（g/cm³）' },
+      { value: 'g/mL', label: '克/毫升（g/mL）' },
+      { value: 'Kg/m³', label: '千克/立方米（kg/m³）' },
+    ],
+  },
+  {
+    label: '浓度单位',
+    options: [
+      { value: 'mol/L', label: '摩尔/升（mol/L）' },
+      { value: 'mmol/L', label: '毫摩尔/升（mmol/L）' },
+      { value: 'g/L', label: '克/升（g/L）' },
+      { value: 'mg/L', label: '毫克/升（mg/L）' },
+    ],
+  },
+  {
+    label: '噪声单位',
+    options: [
+      { value: 'dB', label: '分贝（dB）' },
+      { value: 'dBA', label: 'A计权分贝（dBA）' },
+      { value: 'dBV', label: '分贝伏特（dBV）' },
+      { value: 'dBm', label: '分贝毫瓦（dBm）' },
+    ],
+  },
+  {
+    label: '光照单位',
+    options: [
+      { value: 'lx', label: '勒克斯（lx）' },
+      { value: 'lm', label: '流明（lm）' },
+      { value: 'cd', label: '坎德拉（cd）' },
+    ],
+  },
+  {
+    label: '数据单位',
+    options: [
+      { value: 'TB', label: 'TB' },
+      { value: 'GB', label: 'GB' },
+      { value: 'MB', label: 'MB' },
+      { value: 'KB', label: 'KB' },
+      { value: 'B', label: '字节（Byte）' },
+      { value: 'b', label: '位（bit）' },
+    ],
+  },
+  {
+    label: '货币单位',
+    options: [
+      { value: '￥', label: '人民币（元）' },
+      { value: '$', label: '美元（$）' },
+      { value: '€', label: '欧元（€）' },
+      { value: '£', label: '英镑（£）' },
+    ],
+  },
+  {
+    label: '其他',
+    options: [
+      { value: 'count', label: '计数（count）' },
+      { value: 'pcs', label: '件数（pcs）' },
+    ],
+  },
+]
 
 interface Part {
   id: number
@@ -66,7 +368,7 @@ export default function ConfigPage() {
   const [maintenanceDialogOpen, setMaintenanceDialogOpen] = useState(false)
   const [spareDialogOpen, setSpareDialogOpen] = useState(false)
 
-  // 编辑状态：null = 新增，number = 编辑
+  // 编辑状态
   const [editingBasicId, setEditingBasicId] = useState<number | null>(null)
   const [editingMaintenanceId, setEditingMaintenanceId] = useState<number | null>(null)
   const [editingSpareId, setEditingSpareId] = useState<number | null>(null)
@@ -118,207 +420,6 @@ export default function ConfigPage() {
     }
   }, [selectedPartId, fetchPartDetails])
 
-  // 打开新增弹窗
-  const openBasicAdd = () => {
-    setEditingBasicId(null)
-    setEditingBasicItem({})
-    setBasicDialogOpen(true)
-  }
-
-  // 打开编辑弹窗
-  const openBasicEdit = (item: ConfigItem) => {
-    setEditingBasicId(item.id)
-    setEditingBasicItem({ ...item })
-    setBasicDialogOpen(true)
-  }
-
-  // 基本信息 - 保存
-  const handleSaveBasicItem = async () => {
-    if (!selectedPartId || !editingBasicItem.itemName) return
-    try {
-      const token = localStorage.getItem("token")
-      const isEdit = editingBasicId !== null
-      const url = isEdit ? `/api/offline/config-items/${editingBasicId}` : "/api/offline/config-items"
-      const method = isEdit ? "PUT" : "POST"
-      const res = await fetch(url, {
-        method,
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ ...editingBasicItem, partId: selectedPartId, category: "basic" })
-      })
-      const data = await res.json()
-      if (data.success) {
-        setBasicDialogOpen(false)
-        setEditingBasicItem({})
-        setEditingBasicId(null)
-        fetchPartDetails(selectedPartId)
-      } else alert(data.error)
-    } catch (error) { console.error("保存基本信息失败:", error) }
-  }
-
-  // 基本信息 - 删除
-  const handleDeleteBasicItem = async (id: number) => {
-    if (!confirm("确定要删除该项目吗？")) return
-    try {
-      const token = localStorage.getItem("token")
-      await fetch(`/api/offline/config-items/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } })
-      if (selectedPartId) fetchPartDetails(selectedPartId)
-    } catch (error) { console.error("删除基本信息失败:", error) }
-  }
-
-  // 打开运维信息新增/编辑
-  const openMaintenanceAdd = () => {
-    setEditingMaintenanceId(null)
-    setEditingMaintenanceItem({ strategies: [] })
-    setMaintenanceDialogOpen(true)
-  }
-
-  const openMaintenanceEdit = (item: ConfigItem & { strategies: Strategy[] }) => {
-    setEditingMaintenanceId(item.id)
-    setEditingMaintenanceItem({ ...item })
-    setMaintenanceDialogOpen(true)
-  }
-
-  // 添加阈值区间
-  const addThresholdRange = () => {
-    setEditingMaintenanceItem(prev => ({
-      ...prev,
-      strategies: [...(prev.strategies || []), { strategyType: 'threshold', threshold: 0, frequencyDays: 0 }]
-    }))
-  }
-
-  // 删除阈值区间
-  const removeThresholdRange = (index: number) => {
-    setEditingMaintenanceItem(prev => ({
-      ...prev,
-      strategies: prev.strategies?.filter((_, i) => i !== index) || []
-    }))
-  }
-
-  // 更新阈值区间
-  const updateThresholdRange = (index: number, field: string, value: number) => {
-    setEditingMaintenanceItem(prev => ({
-      ...prev,
-      strategies: prev.strategies?.map((s, i) => i === index ? { ...s, [field]: value } : s) || []
-    }))
-  }
-
-  // 运维信息 - 保存
-  const handleSaveMaintenanceItem = async () => {
-    if (!selectedPartId || !editingMaintenanceItem.itemName) return
-    try {
-      const token = localStorage.getItem("token")
-      const isEdit = editingMaintenanceId !== null
-      const url = isEdit ? `/api/offline/config-items/${editingMaintenanceId}` : "/api/offline/config-items"
-      const method = isEdit ? "PUT" : "POST"
-
-      // 构建请求体
-      const body: any = {
-        itemName: editingMaintenanceItem.itemName,
-        dataType: editingMaintenanceItem.dataType,
-        dataUnit: editingMaintenanceItem.dataUnit,
-        initialValue: editingMaintenanceItem.initialValue,
-        remark: editingMaintenanceItem.remark,
-        operationRole: editingMaintenanceItem.operationRole,
-        partId: selectedPartId,
-        category: "maintenance"
-      }
-
-      const res = await fetch(url, {
-        method,
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify(body)
-      })
-      const data = await res.json()
-      if (data.success) {
-        // 保存策略（编辑模式下先删除旧策略再新增）
-        if (isEdit) {
-          // 删除旧策略
-          const strategiesRes = await fetch(`/api/offline/strategies?configItemId=${editingMaintenanceId}`, { headers: { Authorization: `Bearer ${token}` } })
-          const strategiesData = await strategiesRes.json()
-          if (strategiesData.success) {
-            for (const s of strategiesData.data) {
-              await fetch(`/api/offline/strategies/${s.id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } })
-            }
-          }
-        }
-
-        // 保存新策略
-        const strategies = editingMaintenanceItem.strategies || []
-        if (strategies.length > 0) {
-          const configItemId = isEdit ? editingMaintenanceId : data.data.id
-          for (const s of strategies) {
-            await fetch("/api/offline/strategies", {
-              method: "POST",
-              headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-              body: JSON.stringify({ configItemId, ...s })
-            })
-          }
-        }
-
-        setMaintenanceDialogOpen(false)
-        setEditingMaintenanceItem({})
-        setEditingMaintenanceId(null)
-        fetchPartDetails(selectedPartId)
-      } else alert(data.error)
-    } catch (error) { console.error("保存运维信息失败:", error) }
-  }
-
-  // 运维信息 - 删除
-  const handleDeleteMaintenanceItem = async (id: number) => {
-    if (!confirm("确定要删除该项目吗？")) return
-    try {
-      const token = localStorage.getItem("token")
-      await fetch(`/api/offline/config-items/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } })
-      if (selectedPartId) fetchPartDetails(selectedPartId)
-    } catch (error) { console.error("删除运维信息失败:", error) }
-  }
-
-  // 打开备件新增/编辑
-  const openSpareAdd = () => {
-    setEditingSpareId(null)
-    setEditingSparePart({})
-    setSpareDialogOpen(true)
-  }
-
-  const openSpareEdit = (sp: SparePart) => {
-    setEditingSpareId(sp.id)
-    setEditingSparePart({ ...sp })
-    setSpareDialogOpen(true)
-  }
-
-  // 备件信息 - 保存
-  const handleSaveSparePart = async () => {
-    if (!selectedPartId || !editingSparePart.itemName) return
-    try {
-      const token = localStorage.getItem("token")
-      const isEdit = editingSpareId !== null
-      const url = isEdit ? `/api/offline/spare-parts/${editingSpareId}` : "/api/offline/spare-parts"
-      const method = isEdit ? "PUT" : "POST"
-      const res = await fetch(url, {
-        method,
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ ...editingSparePart, partId: selectedPartId })
-      })
-      const data = await res.json()
-      if (data.success) {
-        setSpareDialogOpen(false)
-        setEditingSparePart({})
-        setEditingSpareId(null)
-        fetchPartDetails(selectedPartId)
-      } else alert(data.error)
-    } catch (error) { console.error("保存备件信息失败:", error) }
-  }
-
-  // 备件信息 - 删除
-  const handleDeleteSparePart = async (id: number) => {
-    if (!confirm("确定要删除该备件吗？")) return
-    try {
-      const token = localStorage.getItem("token")
-      await fetch(`/api/offline/spare-parts/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } })
-      if (selectedPartId) fetchPartDetails(selectedPartId)
-    } catch (error) { console.error("删除备件信息失败:", error) }
-  }
-
   // 创建新部件
   const handleCreatePart = async () => {
     if (!newPartName.trim()) return
@@ -356,6 +457,171 @@ export default function ConfigPage() {
     } catch (error) { console.error("删除部件失败:", error) }
   }
 
+  // 打开新增/编辑弹窗
+  const openBasicAdd = () => { setEditingBasicId(null); setEditingBasicItem({}); setBasicDialogOpen(true) }
+  const openBasicEdit = (item: ConfigItem) => { setEditingBasicId(item.id); setEditingBasicItem({ ...item }); setBasicDialogOpen(true) }
+  const openMaintenanceAdd = () => { setEditingMaintenanceId(null); setEditingMaintenanceItem({ strategies: [] }); setMaintenanceDialogOpen(true) }
+  const openMaintenanceEdit = (item: ConfigItem & { strategies: Strategy[] }) => { setEditingMaintenanceId(item.id); setEditingMaintenanceItem({ ...item }); setMaintenanceDialogOpen(true) }
+  const openSpareAdd = () => { setEditingSpareId(null); setEditingSparePart({}); setSpareDialogOpen(true) }
+  const openSpareEdit = (sp: SparePart) => { setEditingSpareId(sp.id); setEditingSparePart({ ...sp }); setSpareDialogOpen(true) }
+
+  // 基本信息 - 保存
+  const handleSaveBasicItem = async () => {
+    if (!selectedPartId || !editingBasicItem.itemName) return
+    try {
+      const token = localStorage.getItem("token")
+      const isEdit = editingBasicId !== null
+      const url = isEdit ? `/api/offline/config-items/${editingBasicId}` : "/api/offline/config-items"
+      const method = isEdit ? "PUT" : "POST"
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ ...editingBasicItem, partId: selectedPartId, category: "basic" })
+      })
+      const data = await res.json()
+      if (data.success) {
+        setBasicDialogOpen(false)
+        setEditingBasicItem({})
+        setEditingBasicId(null)
+        fetchPartDetails(selectedPartId)
+      } else alert(data.error)
+    } catch (error) { console.error("保存基本信息失败:", error) }
+  }
+
+  // 基本信息 - 删除
+  const handleDeleteBasicItem = async (id: number) => {
+    if (!confirm("确定要删除该项目吗？")) return
+    try {
+      const token = localStorage.getItem("token")
+      await fetch(`/api/offline/config-items/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } })
+      if (selectedPartId) fetchPartDetails(selectedPartId)
+    } catch (error) { console.error("删除基本信息失败:", error) }
+  }
+
+  // 添加阈值区间
+  const addThresholdRange = () => {
+    setEditingMaintenanceItem(prev => ({
+      ...prev,
+      strategies: [...(prev.strategies || []), { strategyType: 'threshold', threshold: 0, frequencyDays: 0 }]
+    }))
+  }
+
+  // 删除阈值区间
+  const removeThresholdRange = (index: number) => {
+    setEditingMaintenanceItem(prev => ({
+      ...prev,
+      strategies: prev.strategies?.filter((_, i) => i !== index) || []
+    }))
+  }
+
+  // 更新阈值区间
+  const updateThresholdRange = (index: number, field: string, value: number) => {
+    setEditingMaintenanceItem(prev => ({
+      ...prev,
+      strategies: prev.strategies?.map((s, i) => i === index ? { ...s, [field]: value } : s) || []
+    }))
+  }
+
+  // 运维信息 - 保存
+  const handleSaveMaintenanceItem = async () => {
+    if (!selectedPartId || !editingMaintenanceItem.itemName) return
+    try {
+      const token = localStorage.getItem("token")
+      const isEdit = editingMaintenanceId !== null
+      const url = isEdit ? `/api/offline/config-items/${editingMaintenanceId}` : "/api/offline/config-items"
+      const method = isEdit ? "PUT" : "POST"
+
+      const body: any = {
+        itemName: editingMaintenanceItem.itemName,
+        dataType: editingMaintenanceItem.dataType,
+        dataUnit: editingMaintenanceItem.dataUnit,
+        initialValue: editingMaintenanceItem.initialValue,
+        remark: editingMaintenanceItem.remark,
+        operationRole: editingMaintenanceItem.operationRole,
+        partId: selectedPartId,
+        category: "maintenance"
+      }
+
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify(body)
+      })
+      const data = await res.json()
+      if (data.success) {
+        if (isEdit) {
+          const strategiesRes = await fetch(`/api/offline/strategies?configItemId=${editingMaintenanceId}`, { headers: { Authorization: `Bearer ${token}` } })
+          const strategiesData = await strategiesRes.json()
+          if (strategiesData.success) {
+            for (const s of strategiesData.data) {
+              await fetch(`/api/offline/strategies/${s.id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } })
+            }
+          }
+        }
+
+        const strategies = editingMaintenanceItem.strategies || []
+        if (strategies.length > 0) {
+          const configItemId = isEdit ? editingMaintenanceId : data.data.id
+          for (const s of strategies) {
+            await fetch("/api/offline/strategies", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+              body: JSON.stringify({ configItemId, ...s })
+            })
+          }
+        }
+
+        setMaintenanceDialogOpen(false)
+        setEditingMaintenanceItem({})
+        setEditingMaintenanceId(null)
+        fetchPartDetails(selectedPartId)
+      } else alert(data.error)
+    } catch (error) { console.error("保存运维信息失败:", error) }
+  }
+
+  // 运维信息 - 删除
+  const handleDeleteMaintenanceItem = async (id: number) => {
+    if (!confirm("确定要删除该项目吗？")) return
+    try {
+      const token = localStorage.getItem("token")
+      await fetch(`/api/offline/config-items/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } })
+      if (selectedPartId) fetchPartDetails(selectedPartId)
+    } catch (error) { console.error("删除运维信息失败:", error) }
+  }
+
+  // 备件信息 - 保存
+  const handleSaveSparePart = async () => {
+    if (!selectedPartId || !editingSparePart.itemName) return
+    try {
+      const token = localStorage.getItem("token")
+      const isEdit = editingSpareId !== null
+      const url = isEdit ? `/api/offline/spare-parts/${editingSpareId}` : "/api/offline/spare-parts"
+      const method = isEdit ? "PUT" : "POST"
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ ...editingSparePart, partId: selectedPartId })
+      })
+      const data = await res.json()
+      if (data.success) {
+        setSpareDialogOpen(false)
+        setEditingSparePart({})
+        setEditingSpareId(null)
+        fetchPartDetails(selectedPartId)
+      } else alert(data.error)
+    } catch (error) { console.error("保存备件信息失败:", error) }
+  }
+
+  // 备件信息 - 删除
+  const handleDeleteSparePart = async (id: number) => {
+    if (!confirm("确定要删除该备件吗？")) return
+    try {
+      const token = localStorage.getItem("token")
+      await fetch(`/api/offline/spare-parts/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } })
+      if (selectedPartId) fetchPartDetails(selectedPartId)
+    } catch (error) { console.error("删除备件信息失败:", error) }
+  }
+
   // 导入导出
   const handleExport = () => {
     const config = { partName: selectedPartName, basicItems, maintenanceItems, spareParts }
@@ -382,6 +648,16 @@ export default function ConfigPage() {
       } catch { alert("无效的JSON文件") }
     }
     input.click()
+  }
+
+  // 查找单位显示名称
+  const findUnitLabel = (dataType: string, value: string): string => {
+    if (!value) return '空'
+    for (const group of DATA_UNIT_OPTIONS) {
+      const opt = group.options.find(o => o.value === value)
+      if (opt) return opt.label
+    }
+    return value
   }
 
   if (isChecking) return <div className="h-screen flex items-center justify-center"><div>检查权限中...</div></div>
@@ -438,7 +714,7 @@ export default function ConfigPage() {
                         <TableRow key={item.id}>
                           <TableCell>{item.itemName}</TableCell>
                           <TableCell>{item.dataType}</TableCell>
-                          <TableCell>{item.dataUnit}</TableCell>
+                          <TableCell>{findUnitLabel(item.dataType, item.dataUnit)}</TableCell>
                           <TableCell>{item.initialValue}</TableCell>
                           <TableCell>{item.remark}</TableCell>
                           <TableCell className="flex gap-1">
@@ -471,7 +747,7 @@ export default function ConfigPage() {
                         <TableRow key={item.id}>
                           <TableCell>{item.itemName}</TableCell>
                           <TableCell>{item.dataType}</TableCell>
-                          <TableCell>{item.dataUnit}</TableCell>
+                          <TableCell>{findUnitLabel(item.dataType, item.dataUnit)}</TableCell>
                           <TableCell>{item.operationRole}</TableCell>
                           <TableCell>{item.initialValue}</TableCell>
                           <TableCell className="flex gap-1">
@@ -546,12 +822,31 @@ export default function ConfigPage() {
           <div className="space-y-4 py-4">
             <div className="space-y-2"><Label>项目名称</Label><Input value={editingBasicItem.itemName || ""} onChange={(e) => setEditingBasicItem(prev => ({ ...prev, itemName: e.target.value }))} /></div>
             <div className="space-y-2"><Label>数据类型</Label>
-              <Select value={editingBasicItem.dataType || ""} onValueChange={(v) => setEditingBasicItem(prev => ({ ...prev, dataType: v }))}>
+              <Select value={editingBasicItem.dataType || ""} onValueChange={(v) => setEditingBasicItem(prev => ({ ...prev, dataType: v, dataUnit: '' }))}>
                 <SelectTrigger><SelectValue placeholder="选择数据类型" /></SelectTrigger>
                 <SelectContent><SelectItem value="数字量">数字量</SelectItem><SelectItem value="字符串">字符串</SelectItem><SelectItem value="布尔量">布尔量</SelectItem></SelectContent>
               </Select>
             </div>
-            <div className="space-y-2"><Label>数据单位</Label><Input value={editingBasicItem.dataUnit || ""} onChange={(e) => setEditingBasicItem(prev => ({ ...prev, dataUnit: e.target.value }))} /></div>
+            <div className="space-y-2">
+              <Label>数据单位</Label>
+              {editingBasicItem.dataType === '数字量' ? (
+                <Select value={editingBasicItem.dataUnit || ""} onValueChange={(v) => setEditingBasicItem(prev => ({ ...prev, dataUnit: v }))}>
+                  <SelectTrigger><SelectValue placeholder="选择数据单位" /></SelectTrigger>
+                  <SelectContent className="max-h-[300px]">
+                    {DATA_UNIT_OPTIONS.map(group => (
+                      <SelectGroup key={group.label}>
+                        <SelectLabel>{group.label}</SelectLabel>
+                        {group.options.map(opt => (
+                          <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
+                        ))}
+                      </SelectGroup>
+                    ))}
+                  </SelectContent>
+                </Select>
+              ) : (
+                <Input value="无单位（布尔量和字符串不支持单位）" disabled className="bg-muted" />
+              )}
+            </div>
             <div className="space-y-2"><Label>初始值</Label>
               {editingBasicItem.dataType === '数字量' ? (
                 <Input type="number" step="any" value={editingBasicItem.initialValue || ""} onChange={(e) => setEditingBasicItem(prev => ({ ...prev, initialValue: e.target.value }))} placeholder="请输入数值" />
@@ -577,12 +872,31 @@ export default function ConfigPage() {
           <div className="space-y-4 py-4 max-h-[60vh] overflow-y-auto">
             <div className="space-y-2"><Label>项目名称</Label><Input value={editingMaintenanceItem.itemName || ""} onChange={(e) => setEditingMaintenanceItem(prev => ({ ...prev, itemName: e.target.value }))} /></div>
             <div className="space-y-2"><Label>数据类型</Label>
-              <Select value={editingMaintenanceItem.dataType || ""} onValueChange={(v) => setEditingMaintenanceItem(prev => ({ ...prev, dataType: v }))}>
+              <Select value={editingMaintenanceItem.dataType || ""} onValueChange={(v) => setEditingMaintenanceItem(prev => ({ ...prev, dataType: v, dataUnit: '' }))}>
                 <SelectTrigger><SelectValue placeholder="选择数据类型" /></SelectTrigger>
                 <SelectContent><SelectItem value="数字量">数字量</SelectItem><SelectItem value="布尔量">布尔量</SelectItem></SelectContent>
               </Select>
             </div>
-            <div className="space-y-2"><Label>数据单位</Label><Input value={editingMaintenanceItem.dataUnit || ""} onChange={(e) => setEditingMaintenanceItem(prev => ({ ...prev, dataUnit: e.target.value }))} /></div>
+            <div className="space-y-2">
+              <Label>数据单位</Label>
+              {editingMaintenanceItem.dataType === '数字量' ? (
+                <Select value={editingMaintenanceItem.dataUnit || ""} onValueChange={(v) => setEditingMaintenanceItem(prev => ({ ...prev, dataUnit: v }))}>
+                  <SelectTrigger><SelectValue placeholder="选择数据单位" /></SelectTrigger>
+                  <SelectContent className="max-h-[300px]">
+                    {DATA_UNIT_OPTIONS.map(group => (
+                      <SelectGroup key={group.label}>
+                        <SelectLabel>{group.label}</SelectLabel>
+                        {group.options.map(opt => (
+                          <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
+                        ))}
+                      </SelectGroup>
+                    ))}
+                  </SelectContent>
+                </Select>
+              ) : (
+                <Input value="无单位（布尔量不支持单位）" disabled className="bg-muted" />
+              )}
+            </div>
             <div className="space-y-2"><Label>操作角色</Label>
               <Select value={editingMaintenanceItem.operationRole || ""} onValueChange={(v) => setEditingMaintenanceItem(prev => ({ ...prev, operationRole: v }))}>
                 <SelectTrigger><SelectValue placeholder="选择操作角色" /></SelectTrigger>
@@ -630,23 +944,31 @@ export default function ConfigPage() {
               </div>
             )}
 
-            {/* 布尔量策略 */}
+            {/* 布尔量策略 - 固定两个状态 */}
             {editingMaintenanceItem.dataType === '布尔量' && (
               <div className="space-y-2 border-t pt-4 mt-4">
-                <Label>布尔量策略配置</Label>
+                <Label>布尔量策略配置（按天）</Label>
                 <div className="grid grid-cols-2 gap-4">
-                  <div><Label className="text-sm">开启(true)时频次</Label>
-                    <Input type="number" className="mt-1" value={editingMaintenanceItem.strategies?.[0]?.trueFrequencyDays ?? 0} onChange={(e) => setEditingMaintenanceItem(prev => ({
-                      ...prev, strategies: [{ ...prev.strategies?.[0], trueFrequencyDays: parseInt(e.target.value), strategyType: 'boolean' }]
-                    }))} />
+                  <div>
+                    <Label className="text-sm">开启(true)时检查周期</Label>
+                    <div className="flex items-center gap-2 mt-1">
+                      <Input type="number" value={editingMaintenanceItem.strategies?.[0]?.trueFrequencyDays ?? 0} onChange={(e) => setEditingMaintenanceItem(prev => ({
+                        ...prev, strategies: [{ ...prev.strategies?.[0], trueFrequencyDays: parseInt(e.target.value), strategyType: 'boolean' }]
+                      }))} />
+                      <span className="text-sm">天</span>
+                    </div>
                   </div>
-                  <div><Label className="text-sm">关闭(false)时频次</Label>
-                    <Input type="number" className="mt-1" value={editingMaintenanceItem.strategies?.[0]?.falseFrequencyDays ?? 0} onChange={(e) => setEditingMaintenanceItem(prev => ({
-                      ...prev, strategies: [{ ...prev.strategies?.[0], falseFrequencyDays: parseInt(e.target.value), strategyType: 'boolean' }]
-                    }))} />
+                  <div>
+                    <Label className="text-sm">关闭(false)时检查周期</Label>
+                    <div className="flex items-center gap-2 mt-1">
+                      <Input type="number" value={editingMaintenanceItem.strategies?.[0]?.falseFrequencyDays ?? 0} onChange={(e) => setEditingMaintenanceItem(prev => ({
+                        ...prev, strategies: [{ ...prev.strategies?.[0], falseFrequencyDays: parseInt(e.target.value), strategyType: 'boolean' }]
+                      }))} />
+                      <span className="text-sm">天</span>
+                    </div>
                   </div>
                 </div>
-                <p className="text-xs text-muted-foreground">频次为0表示不限制，需要手动触发</p>
+                <p className="text-xs text-muted-foreground">检查周期为0表示不限制，需手动触发</p>
               </div>
             )}
           </div>

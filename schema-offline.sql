@@ -25,7 +25,8 @@ CREATE TABLE IF NOT EXISTS offline_config_items (
     operationRole TEXT CHECK (operationRole IN ('操作者', '维护者', '检测者', '管理者')),
     createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
     updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (partId) REFERENCES offline_parts(id) ON DELETE CASCADE
+    FOREIGN KEY (partId) REFERENCES offline_parts(id) ON DELETE CASCADE,
+    UNIQUE(partId, category, itemName)
 );
 
 -- 运维策略表
@@ -54,7 +55,8 @@ CREATE TABLE IF NOT EXISTS offline_spare_parts (
     cycleDays INTEGER DEFAULT 0,
     createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
     updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (partId) REFERENCES offline_parts(id) ON DELETE CASCADE
+    FOREIGN KEY (partId) REFERENCES offline_parts(id) ON DELETE CASCADE,
+    UNIQUE(partId, itemName)
 );
 
 -- 运维数据记录表
