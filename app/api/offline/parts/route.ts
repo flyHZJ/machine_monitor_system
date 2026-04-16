@@ -57,7 +57,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: '部件已存在', code: 'DUPLICATE' }, { status: 400 })
     }
 
-    const result = db.prepare('INSERT INTO offline_parts (partName) VALUES (?)').run(partName)
+    const now = new Date().toISOString().slice(0, 19).replace('T', ' ')
+    const result = db.prepare('INSERT INTO offline_parts (partName, createdAt, updatedAt) VALUES (?, ?, ?)').run(partName, now, now)
     return NextResponse.json({
       success: true,
       data: { id: result.lastInsertRowid, partName },

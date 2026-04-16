@@ -67,10 +67,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: '该备件名称已存在', code: 'DUPLICATE_NAME' }, { status: 400 })
     }
 
+    const now = new Date().toISOString().slice(0, 19).replace('T', ' ')
     const result = db.prepare(`
-      INSERT INTO offline_spare_parts (partId, itemName, model, spec, brand, quantity, price, cycleDays)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(partId, itemName, model || null, spec || null, brand || null, quantity || 0, price || 0, cycleDays || 0)
+      INSERT INTO offline_spare_parts (partId, itemName, model, spec, brand, quantity, price, cycleDays, createdAt, updatedAt)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(partId, itemName, model || null, spec || null, brand || null, quantity || 0, price || 0, cycleDays || 0, now, now)
 
     return NextResponse.json({
       success: true,

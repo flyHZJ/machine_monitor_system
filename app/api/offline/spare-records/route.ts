@@ -126,13 +126,14 @@ export async function POST(request: NextRequest) {
     }
 
     // 扣减库存
-    db.prepare('UPDATE offline_spare_parts SET quantity = quantity - 1, updatedAt = CURRENT_TIMESTAMP WHERE id = ?').run(spareId)
+    const now = new Date().toISOString().slice(0, 19).replace('T', ' ')
+    db.prepare('UPDATE offline_spare_parts SET quantity = quantity - 1, updatedAt = ? WHERE id = ?').run(now, spareId)
 
     // 记录领用
     const result = db.prepare(`
-      INSERT INTO offline_spare_record (partId, spareId, recordUserId, recordUserName, recordDepartment)
-      VALUES (?, ?, ?, ?, ?)
-    `).run(partId, spareId, recordUserId, recordUserName, recordDepartment)
+      INSERT INTO offline_spare_record (partId, spareId, recordUserId, recordUserName, recordDepartment, recordTime)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `).run(partId, spareId, recordUserId, recordUserName, recordDepartment, now)
 
     return NextResponse.json({
       success: true,
