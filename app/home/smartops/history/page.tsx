@@ -129,19 +129,20 @@ export default function HistoryPage() {
                 <TableRow className="bg-muted/50 hover:bg-muted/50">
                   <TableHead>部件名称</TableHead><TableHead>项目名称</TableHead><TableHead>记录时间</TableHead>
                   <TableHead>记录人</TableHead><TableHead>记录部门</TableHead><TableHead>记录结果</TableHead>
-                  <TableHead>数据单位</TableHead><TableHead>备注</TableHead><TableHead className="w-20">操作</TableHead>
+                  <TableHead>数据单位</TableHead><TableHead>备注</TableHead>
+                  {isRoot && <TableHead className="w-20">操作</TableHead>}
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {loading ? <TableRow><TableCell colSpan={9} className="text-center py-8">加载中...</TableCell></TableRow> :
-                 records.length === 0 ? <TableRow><TableCell colSpan={9} className="text-center py-8">暂无数据</TableCell></TableRow> :
+                {loading ? <TableRow><TableCell colSpan={isRoot ? 9 : 8} className="text-center py-8">加载中...</TableCell></TableRow> :
+                 records.length === 0 ? <TableRow><TableCell colSpan={isRoot ? 9 : 8} className="text-center py-8">暂无数据</TableCell></TableRow> :
                  records.map(r => <TableRow key={r.id} className="hover:bg-muted/30">
                    <TableCell>{r.partName}</TableCell><TableCell>{r.itemName}</TableCell><TableCell>{r.recordTime}</TableCell>
                    <TableCell>{r.recordUserName}</TableCell><TableCell>{r.recordDepartment}</TableCell>
                    <TableCell>{r.recordValue}</TableCell><TableCell>{r.dataUnit}</TableCell><TableCell>{r.remark}</TableCell>
-                   <TableCell>{isRoot && (
+                   {isRoot && <TableCell>
                      <Button variant="ghost" size="sm" className="text-red-600" onClick={() => handleDeleteRecord(r.id)}><Trash2 className="h-4 w-4" /></Button>
-                   )}</TableCell>
+                   </TableCell>}
                  </TableRow>)}
               </TableBody>
             </Table>
