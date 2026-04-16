@@ -204,16 +204,18 @@ export function MainLayout({ children }: MainLayoutProps) {
       <header className="h-14 bg-card border-b border-border flex items-center justify-between shrink-0 z-50">
         {/* 左侧：系统名称 + 分割线 + 一级菜单 */}
         <div className="flex items-center h-full">
-          {/* 系统名称 - 与侧边栏同宽 */}
-          <div
+          {/* 系统名称 - 可点击返回首页 */}
+          <button
+            onClick={() => router.push("/home")}
             className={cn(
               "flex items-center gap-2 text-primary h-full border-r border-border px-4 transition-all duration-300",
-              sidebarCollapsed ? "w-16 justify-center" : "w-56"
+              sidebarCollapsed ? "w-16 justify-center" : "w-56",
+              "hover:bg-accent cursor-pointer"
             )}
           >
             <Shield className="h-6 w-6 shrink-0" />
             {!sidebarCollapsed && <span className="font-bold text-lg truncate">机床监控</span>}
-          </div>
+          </button>
 
           {/* 一级菜单 */}
           <nav className="hidden md:flex items-center gap-1 px-4">
