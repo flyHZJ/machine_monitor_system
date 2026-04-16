@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useCallback } from "react"
+import { useState, useCallback, useEffect } from "react"
 import { MainLayout } from "@/app/components/main-layout"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Label } from "@/components/ui/label"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { History, Search, RotateCcw, ChevronLeft, ChevronRight } from "lucide-react"
+import { History, Search, RotateCcw, ChevronLeft, ChevronRight, Trash2 } from "lucide-react"
 import { usePermissionCheck } from "@/app/hooks/usePermission"
 
 interface RecordItem {
@@ -34,6 +34,7 @@ export default function HistoryPage() {
   const { isChecking, hasPermission } = usePermissionCheck()
   const [records, setRecords] = useState<RecordItem[]>([])
   const [loading, setLoading] = useState(false)
+  const [isRoot, setIsRoot] = useState(false)
   const [pagination, setPagination] = useState<Pagination>({ page: 1, pageSize: 14, total: 0, totalPages: 0 })
   const [searchParams, setSearchParams] = useState({ partName: "", itemName: "", recordUser: "", department: "", startDate: "", endDate: "" })
   const [pageSizeOptions] = useState([14, 28, 50, 100])
@@ -65,6 +66,32 @@ export default function HistoryPage() {
   const handleSearch = () => { setPagination(prev => ({ ...prev, page: 1 })); fetchRecords() }
   const handleReset = () => { setSearchParams({ partName: "", itemName: "", recordUser: "", department: "", startDate: "", endDate: "" }); setPagination(prev => ({ ...prev, page: 1 })) }
   const handlePageChange = (page: number) => setPagination(prev => ({ ...prev, page }))
+
+  // 获取当前用户信息，检查是否为ROOT
+  useEffect(() => {
+    const fetchCurrentUser = async () => {
+      const token = localStorage.getItem("token")
+      if (!token) return
+      try {
+        const res = await fetch("/api/auth/me", { headers: { Authorization: `Bearer ${token}` } })
+        const data = await res.json()
+        if (data.success && data.data.userName === 'ROOT') {
+          setIsRoot(true)
+        }
+      } catch (e) { console.error("获取用户信息失败", e) }
+    }
+    fetchCurrentUser()
+  }, [])
+
+  // 删除记录（仅ROOT可用）
+  const handleDeleteRecord = async (recordId: number) => {
+    if (!confirm("确定要删除该条记录吗？")) return
+    try {
+      const token = localStorage.getItem("token")
+      await fetch(`/api/offline/records/${recordId}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } })
+      fetchRecords()
+    } catch (error) { console.error("删除记录失败:", error) }
+  }
 
   if (isChecking) return <div className="h-screen flex items-center justify-center"><div>检查权限中...</div></div>
   if (!hasPermission) return <div className="h-screen flex items-center justify-center"><div>无权限访问</div></div>
@@ -111,7 +138,10 @@ export default function HistoryPage() {
                  records.map(r => <TableRow key={r.id} className="hover:bg-muted/30">
                    <TableCell>{r.partName}</TableCell><TableCell>{r.itemName}</TableCell><TableCell>{r.recordTime}</TableCell>
                    <TableCell>{r.recordUserName}</TableCell><TableCell>{r.recordDepartment}</TableCell>
-                   <TableCell>{r.recordValue}</TableCell><TableCell>{r.dataUnit}</TableCell><TableCell>{r.remark}</TableCell>
+                   <TableCell>{r.recordValue}</TableCell><TableCell>{r.dataUnit}</TableCell>
+                   <TableCell>{r.remark}{isRoot && (
+                     <Button variant="ghost" size="sm" className="text-red-600 ml-2" onClick={() => handleDeleteRecord(r.id)}><Trash2 className="h-4 w-4" /></Button>
+                   )}</TableCell>
                  </TableRow>)}
               </TableBody>
             </Table>

@@ -670,7 +670,7 @@ export default function ConfigPage() {
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
           body: JSON.stringify({ recordTime: newTimeStr })
         })
-        alert("已将该项目的最后记录时间提前1天")
+        alert(`已将该项目的最后记录时间提前1天\n新的记录时间：${newTimeStr}`)
       } else {
         alert("暂无记录，无法重置")
       }
