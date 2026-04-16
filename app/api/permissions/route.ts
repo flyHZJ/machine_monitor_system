@@ -242,6 +242,12 @@ export async function PUT(request: NextRequest) {
       { moduleId: 'spare-parts', modulePath: null, menuType: 'sidebar' as const, parentId: 'smartops', requiredRoles: JSON.stringify(['维护者', '管理者']) },
       { moduleId: 'inventory', modulePath: '/home/smartops/inventory', menuType: 'submenu' as const, parentId: 'spare-parts', requiredRoles: JSON.stringify(['维护者', '管理者']) },
       { moduleId: 'in-out', modulePath: '/home/smartops/in-out', menuType: 'submenu' as const, parentId: 'spare-parts', requiredRoles: JSON.stringify(['维护者', '管理者']) },
+      // 运维配置与推送
+      { moduleId: 'ops-config', modulePath: '/home/smartops/config', menuType: 'sidebar' as const, parentId: 'smartops', requiredRoles: JSON.stringify(['管理者', '维护者']) },
+      { moduleId: 'ops-push', modulePath: null, menuType: 'sidebar' as const, parentId: 'smartops', requiredRoles: JSON.stringify(['操作者', '维护者', '检测者', '管理者']) },
+      { moduleId: 'push-operator', modulePath: '/home/smartops/push/operator', menuType: 'submenu' as const, parentId: 'ops-push', requiredRoles: JSON.stringify(['操作者', '维护者', '检测者', '管理者']) },
+      { moduleId: 'push-maintainer', modulePath: '/home/smartops/push/maintainer', menuType: 'submenu' as const, parentId: 'ops-push', requiredRoles: JSON.stringify(['维护者', '检测者', '管理者']) },
+      { moduleId: 'push-inspector', modulePath: '/home/smartops/push/inspector', menuType: 'submenu' as const, parentId: 'ops-push', requiredRoles: JSON.stringify(['检测者', '管理者']) },
     ]
 
     const insertStmt = db.prepare(
