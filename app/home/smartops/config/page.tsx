@@ -564,6 +564,11 @@ export default function ConfigPage() {
     if (editingMaintenanceItem.dataType === '数字量') {
       const strategies = editingMaintenanceItem.strategies || []
       if (strategies.length === 0) { alert("数字量必须至少配置一个阈值区间"); return }
+      for (const s of strategies) {
+        if (s.frequencyDays < 1 || !Number.isInteger(s.frequencyDays)) {
+          alert("检查频次必须为正整数"); return
+        }
+      }
     }
     try {
       const token = localStorage.getItem("token")
@@ -990,8 +995,9 @@ export default function ConfigPage() {
                       <span className="text-sm w-20">检查频次</span>
                       <Input
                         type="number"
+                        min={1}
                         className="w-24"
-                        value={s.frequencyDays ?? 0}
+                        value={s.frequencyDays ?? 1}
                         onChange={(e) => updateThresholdRange(index, 'frequencyDays', e.target.value)}
                       />
                       <span className="text-sm">天</span>
