@@ -3,6 +3,7 @@
 > 项目全景文档（架构、模块状态、完整 API 清单、目录结构）请见 [docs/project-overview.md](./docs/project-overview.md)。
 >
 > **新模块开发指南**：开发新模块时，请参考 [docs/module-development-guide.md](./docs/module-development-guide.md)，包含完整的开发流程、代码模板和示例（设备管理模块）。
+> **父目录规范速查**：父目录 [../../CLAUDE.md](../../CLAUDE.md) 是本文件的精简版，包含最常用的开发规范速查。详细内容请参考本文档及 docs/ 下的各专项文档。父目录 [../../CLAUDE.md](../../CLAUDE.md) 是本文件的精简版，包含最常用的开发规范速查。详细内容请参考本文档及 docs/ 下的各专项文档。
 
 ---
 
