@@ -598,6 +598,8 @@ export default function ConfigPage() {
   // 备件信息 - 保存
   const handleSaveSparePart = async () => {
     if (!selectedPartId || !editingSparePart.itemName) return
+    if (!editingSparePart.model) { alert("请填写型号"); return }
+    if (!editingSparePart.brand) { alert("请填写品牌"); return }
     if ((editingSparePart.quantity ?? 0) < 0 || (editingSparePart.price ?? 0) < 0 || (editingSparePart.cycleDays ?? 0) < 0) {
       alert("数量、价格、周期不能为负数"); return
     }
@@ -990,10 +992,10 @@ export default function ConfigPage() {
         <DialogContent className="sm:max-w-md">
           <DialogHeader><DialogTitle>{editingSpareId ? "编辑备件信息" : "新增备件信息"}</DialogTitle></DialogHeader>
           <div className="space-y-4 py-4">
-            <div className="space-y-2"><Label>备件名称</Label><Input value={editingSparePart.itemName || ""} onChange={(e) => setEditingSparePart(prev => ({ ...prev, itemName: e.target.value }))} /></div>
-            <div className="space-y-2"><Label>型号</Label><Input value={editingSparePart.model || ""} onChange={(e) => setEditingSparePart(prev => ({ ...prev, model: e.target.value }))} /></div>
+            <div className="space-y-2"><Label>备件名称（必填）</Label><Input value={editingSparePart.itemName || ""} onChange={(e) => setEditingSparePart(prev => ({ ...prev, itemName: e.target.value }))} /></div>
+            <div className="space-y-2"><Label>型号（必填）</Label><Input value={editingSparePart.model || ""} onChange={(e) => setEditingSparePart(prev => ({ ...prev, model: e.target.value }))} /></div>
             <div className="space-y-2"><Label>指标</Label><Input value={editingSparePart.spec || ""} onChange={(e) => setEditingSparePart(prev => ({ ...prev, spec: e.target.value }))} /></div>
-            <div className="space-y-2"><Label>品牌</Label><Input value={editingSparePart.brand || ""} onChange={(e) => setEditingSparePart(prev => ({ ...prev, brand: e.target.value }))} /></div>
+            <div className="space-y-2"><Label>品牌（必填）</Label><Input value={editingSparePart.brand || ""} onChange={(e) => setEditingSparePart(prev => ({ ...prev, brand: e.target.value }))} /></div>
             <div className="grid grid-cols-3 gap-4">
               <div className="space-y-2"><Label>数量</Label><Input type="number" min={0} value={editingSparePart.quantity ?? 0} onChange={(e) => setEditingSparePart(prev => ({ ...prev, quantity: parseInt(e.target.value) || 0 }))} /></div>
               <div className="space-y-2"><Label>价格（元）</Label><Input type="number" step="any" min={0} value={editingSparePart.price ?? 0} onChange={(e) => setEditingSparePart(prev => ({ ...prev, price: parseFloat(e.target.value) || 0 }))} /></div>
