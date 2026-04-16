@@ -527,12 +527,19 @@ export default function ConfigPage() {
     })
   }
 
-  // 更新阈值区间
+  // 更新阈值区间（阈值必须大于上一个，否则被拒绝）
   const updateThresholdRange = (index: number, field: string, value: number) => {
-    setEditingMaintenanceItem(prev => ({
-      ...prev,
-      strategies: prev.strategies?.map((s, i) => i === index ? { ...s, [field]: value } : s) || []
-    }))
+    setEditingMaintenanceItem(prev => {
+      if (field === 'threshold' && index > 0) {
+        if (value <= (prev.strategies?.[index - 1]?.threshold ?? 0)) {
+          return prev // 阈值不能小于或等于上一个，拒绝更新
+        }
+      }
+      return {
+        ...prev,
+        strategies: prev.strategies?.map((s, i) => i === index ? { ...s, [field]: value } : s) || []
+      }
+    })
   }
 
   // 运维信息 - 保存
