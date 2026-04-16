@@ -528,16 +528,20 @@ export default function ConfigPage() {
   }
 
   // 更新阈值区间（阈值必须大于上一个，否则被拒绝）
-  const updateThresholdRange = (index: number, field: string, value: number) => {
+  const updateThresholdRange = (index: number, field: string, valueStr: string) => {
+    const parsed = field === 'threshold' ? parseFloat(valueStr) : parseInt(valueStr)
+    // 如果输入为空或NaN，不更新
+    if (valueStr !== '' && isNaN(parsed)) return
+
     setEditingMaintenanceItem(prev => {
-      if (field === 'threshold' && index > 0) {
-        if (value <= (prev.strategies?.[index - 1]?.threshold ?? 0)) {
+      if (field === 'threshold' && index > 0 && !isNaN(parsed)) {
+        if (parsed <= (prev.strategies?.[index - 1]?.threshold ?? 0)) {
           return prev // 阈值不能小于或等于上一个，拒绝更新
         }
       }
       return {
         ...prev,
-        strategies: prev.strategies?.map((s, i) => i === index ? { ...s, [field]: value } : s) || []
+        strategies: prev.strategies?.map((s, i) => i === index ? { ...s, [field]: isNaN(parsed) ? s[field] : parsed } : s) || []
       }
     })
   }
@@ -962,9 +966,9 @@ export default function ConfigPage() {
                 {(editingMaintenanceItem.strategies || []).map((s, index) => (
                   <div key={index} className="flex items-center gap-2 p-2 bg-muted/30 rounded">
                     <span className="text-sm w-16">阈值 ≤</span>
-                    <Input type="number" step="any" className="w-28" value={s.threshold ?? 0} onChange={(e) => updateThresholdRange(index, 'threshold', parseFloat(e.target.value))} />
+                    <Input type="number" step="any" className="w-28" value={s.threshold ?? ''} onChange={(e) => updateThresholdRange(index, 'threshold', e.target.value)} />
                     <span className="text-sm w-20">检查频次</span>
-                    <Input type="number" className="w-24" value={s.frequencyDays ?? 0} onChange={(e) => updateThresholdRange(index, 'frequencyDays', parseInt(e.target.value))} />
+                    <Input type="number" className="w-24" value={s.frequencyDays ?? 0} onChange={(e) => updateThresholdRange(index, 'frequencyDays', e.target.value)} />
                     <span className="text-sm">天</span>
                   </div>
                 ))}
