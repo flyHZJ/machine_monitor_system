@@ -57,7 +57,7 @@ function PushPageComponent({ role, title }: { role: string, title: string }) {
     finally { setLoading(false) }
   }, [currentUser])
 
-  // 获取当前用户信息
+  // 获取当前用户信息，并触发首次数据获取
   useEffect(() => {
     const fetchCurrentUser = async () => {
       const token = localStorage.getItem("token")
@@ -78,6 +78,13 @@ function PushPageComponent({ role, title }: { role: string, title: string }) {
     fetchCurrentUser()
   }, [])
 
+  // currentUser 变化时自动获取推送列表（首次加载 + 切换用户）
+  useEffect(() => {
+    if (currentUser) {
+      fetchPushList()
+    }
+  }, [currentUser])
+
   // 页面可见性变化时自动刷新（从其他页面返回时更新数据）
   useEffect(() => {
     const handleVisibilityChange = () => {
@@ -87,14 +94,14 @@ function PushPageComponent({ role, title }: { role: string, title: string }) {
     }
     document.addEventListener('visibilitychange', handleVisibilityChange)
     return () => document.removeEventListener('visibilitychange', handleVisibilityChange)
-  }, [currentUser, fetchPushList])
+  }, [currentUser])
 
   // 页面聚焦时自动刷新
   useEffect(() => {
     const handleFocus = () => { if (currentUser) fetchPushList() }
     window.addEventListener('focus', handleFocus)
     return () => window.removeEventListener('focus', handleFocus)
-  }, [currentUser, fetchPushList])
+  }, [currentUser])
 
   const handleRecord = (item: PushItem) => {
     setCurrentItem(item)

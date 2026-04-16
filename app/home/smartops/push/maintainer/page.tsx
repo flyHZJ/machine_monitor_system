@@ -84,6 +84,11 @@ function PushPageComponent({ role, title }: { role: string, title: string }) {
     return () => document.removeEventListener('visibilitychange', handleVisibilityChange)
   }, [currentUser, fetchPushList])
 
+  // currentUser 变化时自动获取推送列表（首次加载 + 切换用户）
+  useEffect(() => {
+    if (currentUser) fetchPushList()
+  }, [currentUser])
+
   useEffect(() => {
     const handleFocus = () => { if (currentUser) fetchPushList() }
     window.addEventListener('focus', handleFocus)
