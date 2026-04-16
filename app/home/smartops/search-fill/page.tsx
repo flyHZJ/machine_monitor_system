@@ -23,6 +23,13 @@ interface ConfigItem {
   dataUnit: string
 }
 
+interface CurrentUser {
+  id: number
+  userName: string
+  role: string
+  department: string
+}
+
 export default function SearchFillPage() {
   const { isChecking, hasPermission } = usePermissionCheck()
   const [parts, setParts] = useState<Part[]>([])
@@ -35,6 +42,7 @@ export default function SearchFillPage() {
   const [recordValue, setRecordValue] = useState<string>("")
   const [remark, setRemark] = useState<string>("")
   const [submitting, setSubmitting] = useState(false)
+  const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null)
 
   // 获取部件列表
   const fetchParts = useCallback(async () => {
@@ -57,6 +65,27 @@ export default function SearchFillPage() {
   }, [])
 
   useEffect(() => { fetchParts() }, [fetchParts])
+
+  // 获取当前登录用户信息
+  useEffect(() => {
+    const fetchCurrentUser = async () => {
+      const token = localStorage.getItem("token")
+      if (!token) return
+      try {
+        const res = await fetch("/api/auth/me", { headers: { Authorization: `Bearer ${token}` } })
+        const data = await res.json()
+        if (data.success) {
+          setCurrentUser({
+            id: data.data.id,
+            userName: data.data.userName,
+            role: data.data.role,
+            department: data.data.department
+          })
+        }
+      } catch (error) { console.error("获取当前用户失败:", error) }
+    }
+    fetchCurrentUser()
+  }, [])
 
   useEffect(() => {
     if (selectedPartId) {
@@ -162,10 +191,10 @@ export default function SearchFillPage() {
             {selectedItemId && (
               <>
                 <div className="grid grid-cols-2 gap-4 p-4 bg-muted/30 rounded-lg">
-                  <div><span className="text-sm text-muted-foreground">记录人：</span>{ }</div>
-                  <div><span className="text-sm text-muted-foreground">记录者类别：</span>{ }</div>
-                  <div><span className="text-sm text-muted-foreground">记录部门：</span>{ }</div>
-                  <div><span className="text-sm text-muted-foreground">记录时间：</span>{new Date().toLocaleString()}</div>
+                  <div><span className="text-sm text-muted-foreground">记录人：</span><span className="font-medium">{currentUser?.userName || '-'}</span></div>
+                  <div><span className="text-sm text-muted-foreground">记录者类别：</span><span className="font-medium">{currentUser?.role || '-'}</span></div>
+                  <div><span className="text-sm text-muted-foreground">记录部门：</span><span className="font-medium">{currentUser?.department || '-'}</span></div>
+                  <div><span className="text-sm text-muted-foreground">记录时间：</span><span className="font-medium">{new Date().toLocaleString()}</span></div>
                 </div>
 
                 <div className="space-y-4">
