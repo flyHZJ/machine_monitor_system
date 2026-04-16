@@ -460,7 +460,7 @@ export default function ConfigPage() {
   // 打开新增/编辑弹窗
   const openBasicAdd = () => { setEditingBasicId(null); setEditingBasicItem({}); setBasicDialogOpen(true) }
   const openBasicEdit = (item: ConfigItem) => { setEditingBasicId(item.id); setEditingBasicItem({ ...item, dataUnit: item.dataUnit || '无' }); setBasicDialogOpen(true) }
-  const openMaintenanceAdd = () => { setEditingMaintenanceId(null); setEditingMaintenanceItem({ strategies: [] }); setMaintenanceDialogOpen(true) }
+  const openMaintenanceAdd = () => { setEditingMaintenanceId(null); setEditingMaintenanceItem({ strategies: [{ strategyType: 'threshold', threshold: 0, frequencyDays: 0 }] }); setMaintenanceDialogOpen(true) }
   const openMaintenanceEdit = (item: ConfigItem & { strategies: Strategy[] }) => { setEditingMaintenanceId(item.id); setEditingMaintenanceItem({ ...item, dataUnit: item.dataUnit || '无' }); setMaintenanceDialogOpen(true) }
   const openSpareAdd = () => { setEditingSpareId(null); setEditingSparePart({}); setSpareDialogOpen(true) }
   const openSpareEdit = (sp: SparePart) => { setEditingSpareId(sp.id); setEditingSparePart({ ...sp }); setSpareDialogOpen(true) }
@@ -502,19 +502,29 @@ export default function ConfigPage() {
   }
 
   // 添加阈值区间
+  // 增加阈值区间（新阈值必须大于上一个）
   const addThresholdRange = () => {
-    setEditingMaintenanceItem(prev => ({
-      ...prev,
-      strategies: [...(prev.strategies || []), { strategyType: 'threshold', threshold: 0, frequencyDays: 0 }]
-    }))
+    setEditingMaintenanceItem(prev => {
+      const current = prev.strategies || []
+      const lastThreshold = current.length > 0 ? current[current.length - 1].threshold : 0
+      const newThreshold = lastThreshold + 1
+      return {
+        ...prev,
+        strategies: [...current, { strategyType: 'threshold', threshold: newThreshold, frequencyDays: 0 }]
+      }
+    })
   }
 
-  // 删除阈值区间
-  const removeThresholdRange = (index: number) => {
-    setEditingMaintenanceItem(prev => ({
-      ...prev,
-      strategies: prev.strategies?.filter((_, i) => i !== index) || []
-    }))
+  // 删除最后一个阈值区间（至少保留一个）
+  const removeLastThresholdRange = () => {
+    setEditingMaintenanceItem(prev => {
+      const current = prev.strategies || []
+      if (current.length <= 1) return prev
+      return {
+        ...prev,
+        strategies: current.slice(0, -1)
+      }
+    })
   }
 
   // 更新阈值区间
@@ -530,6 +540,10 @@ export default function ConfigPage() {
     if (!selectedPartId || !editingMaintenanceItem.itemName) return
     if (!editingMaintenanceItem.initialValue && editingMaintenanceItem.initialValue !== '0' && editingMaintenanceItem.initialValue !== 'true' && editingMaintenanceItem.initialValue !== 'false') {
       alert("请填写初始值"); return
+    }
+    if (editingMaintenanceItem.dataType === '数字量') {
+      const strategies = editingMaintenanceItem.strategies || []
+      if (strategies.length === 0) { alert("数字量必须至少配置一个阈值区间"); return }
     }
     try {
       const token = localStorage.getItem("token")
@@ -931,10 +945,13 @@ export default function ConfigPage() {
             {editingMaintenanceItem.dataType === '数字量' && (
               <div className="space-y-2 border-t pt-4 mt-4">
                 <div className="flex items-center justify-between">
-                  <Label>运维策略配置（阈值区间）</Label>
-                  <Button variant="outline" size="sm" onClick={addThresholdRange}><Plus className="h-4 w-4 mr-1" />增加区间</Button>
+                  <Label>运维策略配置（阈值区间）（必填）</Label>
+                  <div className="flex gap-2">
+                    <Button variant="outline" size="sm" onClick={removeLastThresholdRange}><Trash2 className="h-4 w-4 mr-1" />删除区间</Button>
+                    <Button variant="outline" size="sm" onClick={addThresholdRange}><Plus className="h-4 w-4 mr-1" />增加区间</Button>
+                  </div>
                 </div>
-                <p className="text-sm text-muted-foreground">设置多个阈值区间：当检测值 ≤ 阈值时，按对应频次推送</p>
+                <p className="text-sm text-muted-foreground">设置多个阈值区间：当检测值 ≤ 阈值时，按对应频次推送（阈值从小到大自动排序）</p>
                 {(editingMaintenanceItem.strategies || []).map((s, index) => (
                   <div key={index} className="flex items-center gap-2 p-2 bg-muted/30 rounded">
                     <span className="text-sm w-16">阈值 ≤</span>
@@ -942,16 +959,8 @@ export default function ConfigPage() {
                     <span className="text-sm w-20">检查频次</span>
                     <Input type="number" className="w-24" value={s.frequencyDays ?? 0} onChange={(e) => updateThresholdRange(index, 'frequencyDays', parseInt(e.target.value))} />
                     <span className="text-sm">天</span>
-                    {index > 0 && (
-                      <Button variant="ghost" size="sm" className="text-red-600 ml-auto" onClick={() => removeThresholdRange(index)}>
-                        <X className="h-4 w-4" />
-                      </Button>
-                    )}
                   </div>
                 ))}
-                {(!editingMaintenanceItem.strategies || editingMaintenanceItem.strategies.length === 0) && (
-                  <p className="text-sm text-muted-foreground text-center py-2">点击"增加区间"添加阈值策略</p>
-                )}
               </div>
             )}
 
