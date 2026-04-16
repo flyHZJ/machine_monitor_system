@@ -126,11 +126,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: '缺少必填参数', code: 'MISSING_PARAMS' }, { status: 400 })
     }
 
+    // 使用本地时间（避免UTC与本地时区差异）
+    const recordTime = new Date().toISOString().slice(0, 19).replace('T', ' ')
+
     const db = getDb()
     const result = db.prepare(`
-      INSERT INTO offline_data_record (partId, itemId, recordValue, recordUserId, recordUserName, recordDepartment, operationRole, remark)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(partId, itemId, recordValue, recordUserId, recordUserName, recordDepartment, operationRole, remark || null)
+      INSERT INTO offline_data_record (partId, itemId, recordValue, recordUserId, recordUserName, recordDepartment, operationRole, remark, recordTime)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(partId, itemId, recordValue, recordUserId, recordUserName, recordDepartment, operationRole, remark || null, recordTime)
 
     return NextResponse.json({
       success: true,
