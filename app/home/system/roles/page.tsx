@@ -43,6 +43,8 @@ const MANAGER_ONLY_MODULES = ["user-mgmt", "role-mgmt"]
 interface PermissionItem {
   id: number
   moduleId: string
+  moduleName: string
+  icon: string
   modulePath: string | null
   menuType: "top" | "sidebar" | "submenu"
   parentId: string | null
@@ -162,7 +164,8 @@ function ModuleTreeNode({
         {/* 模块名称 */}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <span className="font-medium truncate">{item.moduleId}</span>
+            <span className="text-lg">{item.icon}</span>
+            <span className="font-medium truncate">{item.moduleName}</span>
             {item.modulePath && (
               <span className="text-xs text-muted-foreground truncate">
                 ({item.modulePath})
@@ -238,7 +241,7 @@ function RoleModuleCard({
 
   // 获取该角色可访问的模块
   const accessibleModules = useMemo(() => {
-    const modules: Array<{ id: string; path: string | null; hasChildren: boolean }> = []
+    const modules: Array<{ id: string; name: string; icon: string; path: string | null; hasChildren: boolean }> = []
 
     const collect = (items: PermissionItem[]) => {
       items.forEach((item) => {
@@ -250,6 +253,8 @@ function RoleModuleCard({
           }
           modules.push({
             id: item.moduleId,
+            name: item.moduleName,
+            icon: item.icon,
             path: item.modulePath,
             hasChildren: !!item.children && item.children.length > 0,
           })
@@ -264,17 +269,35 @@ function RoleModuleCard({
     return modules
   }, [permissions, roleStates, role])
 
+  // 辅助函数：根据 moduleId 查找模块信息
+  const findModuleById = (moduleId: string): PermissionItem | null => {
+    const find = (items: PermissionItem[]): PermissionItem | null => {
+      for (const item of items) {
+        if (item.moduleId === moduleId) return item
+        if (item.children) {
+          const found = find(item.children)
+          if (found) return found
+        }
+      }
+      return null
+    }
+    return find(permissions)
+  }
+
   // 获取该角色未访问的模块（用于添加）
   const unavailableModules = useMemo(() => {
-    return allModuleIds.filter((id) => {
-      // 非管理者不能添加 user-mgmt 和 role-mgmt
-      if (role !== "管理者" && MANAGER_ONLY_MODULES.includes(id)) {
-        return false
-      }
-      const roles = roleStates.get(id) || new Set()
-      return !roles.has(role)
-    })
-  }, [allModuleIds, roleStates, role])
+    return allModuleIds
+      .map((id) => findModuleById(id))
+      .filter((m): m is PermissionItem => m !== null)
+      .filter((item) => {
+        // 非管理者不能添加 user-mgmt 和 role-mgmt
+        if (role !== "管理者" && MANAGER_ONLY_MODULES.includes(item.moduleId)) {
+          return false
+        }
+        const roles = roleStates.get(item.moduleId) || new Set()
+        return !roles.has(role)
+      })
+  }, [allModuleIds, permissions, roleStates, role])
 
   return (
     <Card className="h-full">
@@ -304,26 +327,26 @@ function RoleModuleCard({
                         该角色已拥有所有模块权限
                       </p>
                     ) : (
-                      unavailableModules.map((moduleId) => {
-                        const module = findModuleById(permissions, moduleId)
-                        return (
+                      unavailableModules.map((item) => (
                           <button
-                            key={moduleId}
+                            key={item.moduleId}
                             onClick={() => {
-                              onToggleModule(moduleId, role, true)
+                              onToggleModule(item.moduleId, role, true)
                               setAddDialogOpen(false)
                             }}
                             className="w-full text-left p-3 border rounded-lg hover:bg-accent transition-colors"
                           >
-                            <div className="font-medium">{moduleId}</div>
-                            {module?.modulePath && (
-                              <div className="text-xs text-muted-foreground">
-                                {module.modulePath}
+                            <div className="flex items-center gap-2">
+                              <span className="text-lg">{item.icon}</span>
+                              <div className="font-medium">{item.moduleName}</div>
+                            </div>
+                            {item.modulePath && (
+                              <div className="text-xs text-muted-foreground mt-1">
+                                {item.modulePath}
                               </div>
                             )}
                           </button>
-                        )
-                      })
+                      ))
                     )}
                   </div>
                 </DialogContent>
@@ -344,13 +367,16 @@ function RoleModuleCard({
                 key={module.id}
                 className="flex items-center justify-between p-2 bg-accent/30 rounded-lg"
               >
-                <div className="min-w-0">
-                  <p className="text-sm font-medium truncate">{module.id}</p>
-                  {module.path && (
-                    <p className="text-xs text-muted-foreground truncate">
-                      {module.path}
-                    </p>
-                  )}
+                <div className="min-w-0 flex items-center gap-2">
+                  <span className="text-lg">{module.icon}</span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium truncate">{module.name}</p>
+                    {module.path && (
+                      <p className="text-xs text-muted-foreground truncate">
+                        {module.path}
+                      </p>
+                    )}
+                  </div>
                 </div>
                 {role !== "管理者" && (
                   <button

@@ -153,13 +153,14 @@ export function MainLayout({ children }: MainLayoutProps) {
                 key={child.id}
                 onClick={() => child.path && router.push(child.path)}
                 className={cn(
-                  "w-full flex items-center px-4 py-2.5 text-sm transition-colors duration-200 pl-12",
+                  "w-full flex items-center gap-2 px-4 py-2.5 text-sm transition-colors duration-200 pl-12",
                   pathname === child.path
                     ? "bg-primary/10 text-primary border-r-2 border-primary"
                     : "text-foreground/70 hover:bg-accent hover:text-foreground"
                 )}
               >
-                {child.label}
+                <span className="text-base">{child.icon}</span>
+                <span>{child.label}</span>
               </button>
             ))}
           </div>

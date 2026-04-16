@@ -8,17 +8,40 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyToken } from '@/app/lib/auth'
 import { getDb } from '@/app/lib/db'
-import { UserRole, ModulePermission } from '@/app/config/permissions'
+import { UserRole, ModulePermission, menuPermissions } from '@/app/config/permissions'
 
 // 权限配置项接口
 interface PermissionItem {
   id: number
   moduleId: string
+  moduleName: string
+  icon: string
   modulePath: string | null
   menuType: 'top' | 'sidebar' | 'submenu'
   parentId: string | null
   requiredRoles: UserRole[]
   children?: PermissionItem[]
+}
+
+// 从静态配置中查找模块的名称和图标
+function findModuleMeta(moduleId: string): { moduleName: string; icon: string } {
+  // 尝试从已加载的静态配置中查找
+  for (const menus of Object.values(menuPermissions)) {
+    for (const menu of menus) {
+      if (menu.moduleId === moduleId) {
+        return { moduleName: menu.moduleName, icon: menu.icon }
+      }
+      if (menu.children) {
+        for (const child of menu.children) {
+          if (child.moduleId === moduleId) {
+            return { moduleName: child.moduleName, icon: child.icon }
+          }
+        }
+      }
+    }
+  }
+  // 未找到时返回 moduleId 作为名称
+  return { moduleName: moduleId, icon: '📁' }
 }
 
 // 检查用户角色是否有权限访问指定模块
@@ -74,12 +97,17 @@ function loadPermissionsFromDB(): PermissionItem[] {
     return []
   }
 
-  // 解析JSON并构建树形结构
-  const items: PermissionItem[] = rows.map(p => ({
-    ...p,
-    requiredRoles: JSON.parse(p.requiredRoles) as UserRole[],
-    children: [],
-  }))
+  // 解析JSON并构建树形结构，同时从静态配置合并 moduleName 和 icon
+  const items: PermissionItem[] = rows.map(p => {
+    const meta = findModuleMeta(p.moduleId)
+    return {
+      ...p,
+      moduleName: meta.moduleName,
+      icon: meta.icon,
+      requiredRoles: JSON.parse(p.requiredRoles) as UserRole[],
+      children: [],
+    }
+  })
 
   // 构建树形结构
   const tree: PermissionItem[] = []
