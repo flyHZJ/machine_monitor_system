@@ -5,8 +5,30 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Search, FileText, Filter } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
+import { usePermissionCheck } from "@/app/hooks/usePermission"
 
 export default function SearchFillPage() {
+  const { isChecking, hasPermission } = usePermissionCheck()
+
+  if (isChecking) {
+    return (
+      <div className="h-screen flex items-center justify-center">
+        <div className="text-lg">检查权限中...</div>
+      </div>
+    )
+  }
+
+  if (!hasPermission) {
+    return (
+      <div className="h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="text-lg font-medium">无权限访问</div>
+          <p className="text-muted-foreground">正在跳转...</p>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <MainLayout>
       <div className="max-w-7xl mx-auto space-y-6">

@@ -21,7 +21,18 @@ interface PermissionItem {
   children?: PermissionItem[]
 }
 
-// 验证管理员权限
+// 检查用户角色是否有权限访问指定模块
+function checkModulePermission(role: string, moduleId: string): boolean {
+  // 管理者拥有所有权限
+  if (role === '管理者') return true
+  const db = getDb()
+  const row = db.prepare('SELECT requiredRoles FROM menu_permissions WHERE moduleId = ?').get(moduleId) as { requiredRoles: string } | undefined
+  if (!row) return false
+  const roles = JSON.parse(row.requiredRoles) as string[]
+  return roles.includes(role)
+}
+
+// 验证管理员权限（动态检查 menu_permissions 表）
 async function verifyAdmin(request: NextRequest) {
   const authHeader = request.headers.get('authorization')
   if (!authHeader?.startsWith('Bearer ')) {
@@ -36,8 +47,8 @@ async function verifyAdmin(request: NextRequest) {
     return { success: false, error: 'Token无效或已过期', code: 'TOKEN_INVALID', status: 401 }
   }
 
-  if (payload.role !== '管理者') {
-    return { success: false, error: '无权限访问，仅管理者可配置权限', code: 'FORBIDDEN', status: 403 }
+  if (!checkModulePermission(payload.role, 'role-mgmt')) {
+    return { success: false, error: '无权限访问', code: 'FORBIDDEN', status: 403 }
   }
 
   return { success: true, payload }

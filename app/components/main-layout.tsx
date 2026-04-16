@@ -5,9 +5,8 @@ import { useTheme } from "next-themes"
 import { useRouter, usePathname } from "next/navigation"
 import { Sun, Moon, Shield, ChevronDown, LogOut, Menu } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { useAuth } from "../hooks/useAuth"
+import { useAuth, MenuItem } from "../hooks/useAuth"
 import { cn } from "@/lib/utils"
-import { menuPermissions, filterMenusByRole, ModulePermission } from "../config/permissions"
 
 // 一级菜单配置
 const allTopMenus = [
@@ -24,14 +23,14 @@ interface SidebarMenuItem {
   children?: SidebarMenuItem[]
 }
 
-// 将权限配置转换为菜单项格式
-function convertToMenuItem(permission: ModulePermission): SidebarMenuItem {
+// 将动态菜单项转换为侧边栏格式
+function convertToSidebarItem(item: MenuItem): SidebarMenuItem {
   return {
-    id: permission.moduleId,
-    label: permission.moduleName,
-    icon: permission.icon,
-    path: permission.path,
-    children: permission.children?.map(convertToMenuItem),
+    id: item.id,
+    label: item.label,
+    icon: item.icon,
+    path: item.path,
+    children: item.children?.map(convertToSidebarItem),
   }
 }
 
@@ -52,44 +51,34 @@ export function MainLayout({ children }: MainLayoutProps) {
     setMounted(true)
   }, [])
 
-  // 根据用户角色过滤一级菜单
+  // 根据用户动态菜单过滤一级菜单
   const topMenus = useMemo(() => {
-    if (!user?.role) return []
-    return allTopMenus.filter(menu => {
-      const subMenus = menuPermissions[menu.id]
-      if (!subMenus) return false
-      const filtered = filterMenusByRole(subMenus, user.role)
-      return filtered.length > 0
+    if (!user?.menuTree) return []
+    return allTopMenus.filter((menu) => {
+      return user.menuTree!.some((item) => item.parentId === menu.id)
     })
-  }, [user?.role])
+  }, [user?.menuTree])
 
-  // 根据用户角色和当前选中的一级菜单，生成侧边栏菜单
+  // 根据当前选中的一级菜单，生成侧边栏菜单
   const sidebarMenus = useMemo(() => {
-    if (!user?.role) return []
-    // 根据当前路径自动确定活动的一级菜单
+    if (!user?.menuTree) return []
     const activeMenuId = pathname.startsWith('/home/system')
       ? 'system'
       : pathname.startsWith('/home/smartops')
       ? 'smartops'
       : topMenus[0]?.id || 'smartops'
 
-    const menus = menuPermissions[activeMenuId]
-    if (!menus) return []
-
-    const filtered = filterMenusByRole(menus, user.role)
-    return filtered.map(convertToMenuItem)
-  }, [user?.role, pathname, topMenus])
+    const items = user.menuTree.filter((item) => item.parentId === activeMenuId)
+    return items.map(convertToSidebarItem)
+  }, [user?.menuTree, pathname, topMenus])
 
   // 根据当前路径自动展开包含该路径的父菜单
   useEffect(() => {
-    // 递归查找包含当前路径的所有父菜单ID
     const findParentIds = (items: SidebarMenuItem[], targetPath: string, parentIds: string[] = []): string[] => {
       for (const item of items) {
-        // 检查当前项是否匹配路径或是父菜单
         if (item.path === targetPath) {
           return parentIds
         }
-        // 检查子菜单
         if (item.children) {
           const found = findParentIds(item.children, targetPath, [...parentIds, item.id])
           if (found.length > 0) {
@@ -102,8 +91,7 @@ export function MainLayout({ children }: MainLayoutProps) {
 
     if (sidebarMenus.length > 0 && pathname) {
       const parentIds = findParentIds(sidebarMenus, pathname)
-      setExpandedMenus(prev => {
-        // 合并之前的展开状态和当前需要的父菜单
+      setExpandedMenus((prev) => {
         const newSet = new Set([...prev, ...parentIds])
         return Array.from(newSet)
       })
@@ -112,9 +100,9 @@ export function MainLayout({ children }: MainLayoutProps) {
 
   // 切换菜单展开/折叠
   const toggleMenuExpand = (menuId: string) => {
-    setExpandedMenus(prev =>
+    setExpandedMenus((prev) =>
       prev.includes(menuId)
-        ? prev.filter(id => id !== menuId)
+        ? prev.filter((id) => id !== menuId)
         : [...prev, menuId]
     )
   }
@@ -123,7 +111,7 @@ export function MainLayout({ children }: MainLayoutProps) {
   const renderMenuItem = (item: SidebarMenuItem, level: number = 0) => {
     const isExpanded = expandedMenus.includes(item.id)
     const hasChildren = item.children && item.children.length > 0
-    const isActive = pathname === item.path || (hasChildren && item.children?.some(c => c.path === pathname))
+    const isActive = pathname === item.path || (hasChildren && item.children?.some((c) => c.path === pathname))
 
     return (
       <div key={item.id} className="select-none">
@@ -160,7 +148,7 @@ export function MainLayout({ children }: MainLayoutProps) {
         {/* 子菜单 */}
         {hasChildren && isExpanded && !sidebarCollapsed && (
           <div className="bg-accent/30">
-            {item.children?.map(child => (
+            {item.children?.map((child) => (
               <button
                 key={child.id}
                 onClick={() => child.path && router.push(child.path)}
@@ -182,26 +170,22 @@ export function MainLayout({ children }: MainLayoutProps) {
 
   // 处理一级菜单切换
   const handleTopMenuChange = (menuId: string) => {
-    // 找到该菜单的第一个可访问页面并跳转
-    const menus = menuPermissions[menuId]
-    if (menus && user?.role) {
-      const filtered = filterMenusByRole(menus, user.role)
-      if (filtered.length > 0) {
-        // 找到第一个有path的菜单项
-        const findFirstPath = (items: ModulePermission[]): string | undefined => {
-          for (const item of items) {
-            if (item.path) return item.path
-            if (item.children) {
-              const childPath = findFirstPath(item.children)
-              if (childPath) return childPath
-            }
+    if (!user?.menuTree) return
+    const items = user.menuTree.filter((item) => item.parentId === menuId)
+    if (items.length > 0) {
+      const findFirstPath = (menuItems: MenuItem[]): string | undefined => {
+        for (const item of menuItems) {
+          if (item.path) return item.path
+          if (item.children) {
+            const childPath = findFirstPath(item.children)
+            if (childPath) return childPath
           }
-          return undefined
         }
-        const firstPath = findFirstPath(filtered)
-        if (firstPath) {
-          router.push(firstPath)
-        }
+        return undefined
+      }
+      const firstPath = findFirstPath(items)
+      if (firstPath) {
+        router.push(firstPath)
       }
     }
   }
@@ -232,7 +216,7 @@ export function MainLayout({ children }: MainLayoutProps) {
 
           {/* 一级菜单 */}
           <nav className="hidden md:flex items-center gap-1 px-4">
-            {topMenus.map(menu => (
+            {topMenus.map((menu) => (
               <button
                 key={menu.id}
                 onClick={() => handleTopMenuChange(menu.id)}
@@ -302,7 +286,7 @@ export function MainLayout({ children }: MainLayoutProps) {
         >
           {/* 菜单列表 */}
           <nav className="flex-1 overflow-y-auto py-2">
-            {sidebarMenus.map(item => renderMenuItem(item))}
+            {sidebarMenus.map((item) => renderMenuItem(item))}
           </nav>
 
           {/* 折叠按钮 - 放在最下方 */}

@@ -3,13 +3,24 @@
  * GET: 获取用户详情
  * PUT: 更新用户信息
  * DELETE: 删除用户
- * 只有管理者可以访问
+ * 权限根据 menu_permissions 表动态判断
  */
 
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyToken } from '@/app/lib/auth'
 import { getDb } from '@/app/lib/db'
 import bcrypt from 'bcrypt'
+
+// 检查用户角色是否有权限访问指定模块
+function checkModulePermission(role: string, moduleId: string): boolean {
+  // 管理者拥有所有权限
+  if (role === '管理者') return true
+  const db = getDb()
+  const row = db.prepare('SELECT requiredRoles FROM menu_permissions WHERE moduleId = ?').get(moduleId) as { requiredRoles: string } | undefined
+  if (!row) return false
+  const roles = JSON.parse(row.requiredRoles) as string[]
+  return roles.includes(role)
+}
 
 // 验证管理员权限的通用函数
 async function verifyAdmin(request: NextRequest) {
@@ -26,7 +37,7 @@ async function verifyAdmin(request: NextRequest) {
     return { success: false, error: 'Token无效或已过期', code: 'TOKEN_INVALID', status: 401 }
   }
 
-  if (payload.role !== '管理者') {
+  if (!checkModulePermission(payload.role, 'user-mgmt')) {
     return { success: false, error: '无权限访问', code: 'FORBIDDEN', status: 403 }
   }
 

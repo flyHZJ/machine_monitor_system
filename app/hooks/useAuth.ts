@@ -4,11 +4,22 @@ import { useState, useCallback, useEffect } from 'react'
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || ''
 
+export interface MenuItem {
+  id: string
+  label: string
+  icon: string
+  path?: string
+  parentId?: string | null
+  children?: MenuItem[]
+}
+
 export interface User {
   id: number
   userName: string
   role: '操作者' | '维护者' | '检测者' | '管理者'
   department: string
+  menuTree?: MenuItem[]
+  accessiblePaths?: string[]
 }
 
 export async function login(userName: string, password: string): Promise<{ token: string; user: User }> {
@@ -45,7 +56,28 @@ export async function getCurrentUser(): Promise<User | null> {
       localStorage.removeItem('token')
       return null
     }
-    return data.data
+
+    // 同时获取动态菜单权限
+    let menuTree: MenuItem[] = []
+    let accessiblePaths: string[] = []
+    try {
+      const menuRes = await fetch(`${API_BASE_URL}/api/menu`, {
+        headers: { 'Authorization': `Bearer ${token}` },
+      })
+      const menuData = await menuRes.json()
+      if (menuData.success) {
+        menuTree = menuData.data.menuTree
+        accessiblePaths = menuData.data.accessiblePaths
+      }
+    } catch (menuError) {
+      console.error('获取菜单权限失败:', menuError)
+    }
+
+    return {
+      ...data.data,
+      menuTree,
+      accessiblePaths,
+    }
   } catch (error) {
     return null
   }

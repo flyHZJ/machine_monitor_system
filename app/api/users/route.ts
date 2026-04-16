@@ -11,6 +11,17 @@ import { getDb } from '@/app/lib/db'
 // 每页默认数量
 const DEFAULT_PAGE_SIZE = 10
 
+// 检查用户角色是否有权限访问指定模块
+function checkModulePermission(role: string, moduleId: string): boolean {
+  // 管理者拥有所有权限
+  if (role === '管理者') return true
+  const db = getDb()
+  const row = db.prepare('SELECT requiredRoles FROM menu_permissions WHERE moduleId = ?').get(moduleId) as { requiredRoles: string } | undefined
+  if (!row) return false
+  const roles = JSON.parse(row.requiredRoles) as string[]
+  return roles.includes(role)
+}
+
 export async function GET(request: NextRequest) {
   try {
     // 验证登录
@@ -33,8 +44,8 @@ export async function GET(request: NextRequest) {
       )
     }
 
-    // 验证权限 - 只有管理者可以查看用户列表
-    if (payload.role !== '管理者') {
+    // 验证权限 - 根据 menu_permissions 表动态判断
+    if (!checkModulePermission(payload.role, 'user-mgmt')) {
       return NextResponse.json(
         { success: false, error: '无权限访问', code: 'FORBIDDEN' },
         { status: 403 }

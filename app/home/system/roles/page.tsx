@@ -36,6 +36,9 @@ import { usePermissionCheck } from "@/app/hooks/usePermission"
 const ALL_ROLES = ["管理者", "维护者", "检测者", "操作者"] as const
 type RoleType = (typeof ALL_ROLES)[number]
 
+// 禁止分配给非管理者的顶级模块（这些模块只能由管理者访问）
+const MANAGER_ONLY_MODULES = ["user-mgmt", "role-mgmt"]
+
 // 权限配置项接口
 interface PermissionItem {
   id: number
@@ -180,7 +183,10 @@ function ModuleTreeNode({
                 onCheckedChange={(checked) =>
                   onRoleToggle(item.moduleId, role, checked as boolean)
                 }
-                disabled={role === "管理者"} // 管理者始终有权限，不可修改
+                disabled={
+                  role === "管理者" ||
+                  MANAGER_ONLY_MODULES.includes(item.moduleId)
+                }
               />
               <span
                 className={cn(
@@ -238,6 +244,10 @@ function RoleModuleCard({
       items.forEach((item) => {
         const roles = roleStates.get(item.moduleId) || new Set()
         if (roles.has(role)) {
+          // 非管理者不能看到 user-mgmt 和 role-mgmt
+          if (role !== "管理者" && MANAGER_ONLY_MODULES.includes(item.moduleId)) {
+            return
+          }
           modules.push({
             id: item.moduleId,
             path: item.modulePath,
@@ -257,6 +267,10 @@ function RoleModuleCard({
   // 获取该角色未访问的模块（用于添加）
   const unavailableModules = useMemo(() => {
     return allModuleIds.filter((id) => {
+      // 非管理者不能添加 user-mgmt 和 role-mgmt
+      if (role !== "管理者" && MANAGER_ONLY_MODULES.includes(id)) {
+        return false
+      }
       const roles = roleStates.get(id) || new Set()
       return !roles.has(role)
     })
@@ -476,7 +490,20 @@ export default function RolePermissionPage() {
         })
       }
 
-      // 3. 如果取消父菜单，自动取消所有子菜单
+      // 3. 如果选中父菜单（本身有子模块），自动选中所有子模块
+      if (checked) {
+        const module = findModuleById(permissions, moduleId)
+        if (module) {
+          const childrenIds = findAllChildrenIds(module)
+          childrenIds.forEach((childId) => {
+            const childRoles = new Set(newStates.get(childId) || [])
+            childRoles.add(role)
+            newStates.set(childId, childRoles)
+          })
+        }
+      }
+
+      // 4. 如果取消父菜单，自动取消所有子菜单
       if (!checked) {
         const module = findModuleById(permissions, moduleId)
         if (module) {
@@ -487,6 +514,25 @@ export default function RolePermissionPage() {
             newStates.set(childId, childRoles)
           })
         }
+      }
+
+      // 5. 如果取消子菜单，检查父菜单下是否还有其他子菜单被该角色勾选，若没有则联动取消父菜单
+      if (!checked) {
+        const parentChain = findParentChain(permissions, moduleId)
+        parentChain.forEach((parentId) => {
+          const parent = findModuleById(permissions, parentId)
+          if (parent && parent.children) {
+            const hasSiblingChecked = parent.children.some((child) => {
+              const childRoles = new Set(newStates.get(child.moduleId) || new Set())
+              return childRoles.has(role)
+            })
+            if (!hasSiblingChecked) {
+              const parentRoles = new Set(newStates.get(parentId) || [])
+              parentRoles.delete(role)
+              newStates.set(parentId, parentRoles)
+            }
+          }
+        })
       }
 
       return newStates
@@ -624,7 +670,7 @@ export default function RolePermissionPage() {
             <div>
               <h1 className="text-2xl font-bold">角色权限配置</h1>
               <p className="text-sm text-muted-foreground">
-                配置各角色可访问的系统模块，管理者拥有所有权限
+                配置各角色可访问的系统模块，用户管理和角色权限管理仅限管理者
               </p>
             </div>
           </div>
@@ -665,7 +711,15 @@ export default function RolePermissionPage() {
         )}
 
         {/* 双视角配置 */}
-        <Tabs defaultValue="module" className="w-full">
+        <Tabs
+          defaultValue="module"
+          className="w-full"
+          onValueChange={(value) => {
+            if (value === "role") {
+              fetchPermissions()
+            }
+          }}
+        >
           <TabsList className="grid w-full max-w-md grid-cols-2">
             <TabsTrigger value="module" className="gap-2">
               <TreePine className="h-4 w-4" />
@@ -686,7 +740,7 @@ export default function RolePermissionPage() {
                   按模块配置权限
                 </CardTitle>
                 <p className="text-sm text-muted-foreground">
-                  为每个模块选择允许的角色，选中子菜单会自动选中父菜单
+                  为每个模块选择允许的角色，选中子菜单会自动选中父菜单；选中父菜单会自动选中所有子菜单
                 </p>
               </CardHeader>
               <CardContent>
@@ -773,10 +827,11 @@ export default function RolePermissionPage() {
             <strong className="text-foreground">配置说明：</strong>
             <ul className="list-disc list-inside mt-1 space-y-1">
               <li>管理者拥有所有模块的访问权限，不可修改</li>
+              <li>用户管理和角色权限管理模块仅限管理者，非管理者无法被分配这两个模块</li>
               <li>
-                模块视角：勾选子菜单会自动勾选所有父菜单；取消父菜单会自动取消所有子菜单
+                模块视角：勾选子菜单会自动勾选所有父菜单；勾选父菜单会自动勾选所有子菜单；取消父菜单会自动取消所有子菜单
               </li>
-              <li>角色视角：可以添加或移除角色的模块权限</li>
+              <li>角色视角：可以添加或移除角色的模块权限（受上述限制约束）</li>
               <li>修改配置后需要点击"保存配置"按钮才能生效</li>
             </ul>
           </AlertDescription>

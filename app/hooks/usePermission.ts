@@ -3,35 +3,18 @@
 import { useEffect, useState } from "react"
 import { useRouter, usePathname } from "next/navigation"
 import { getCurrentUser } from "./useAuth"
-import { menuPermissions, filterMenusByRole, UserRole } from "../config/permissions"
 
 /**
  * 检查当前用户是否有权限访问指定路径
  */
-function hasPathPermission(userRole: UserRole | undefined, path: string): boolean {
+function hasPathPermission(
+  accessiblePaths: string[] | undefined,
+  userRole: string | undefined,
+  path: string
+): boolean {
   if (!userRole) return false
   if (userRole === "管理者") return true
-
-  const accessiblePaths: string[] = []
-
-  function collectPaths(menus: typeof menuPermissions.smartops) {
-    menus.forEach((menu) => {
-      if (menu.requiredRoles.includes(userRole)) {
-        if (menu.path) {
-          accessiblePaths.push(menu.path)
-        }
-        if (menu.children) {
-          menu.children.forEach((child) => {
-            if (child.path) {
-              accessiblePaths.push(child.path)
-            }
-          })
-        }
-      }
-    })
-  }
-
-  Object.values(menuPermissions).forEach((menus) => collectPaths(menus))
+  if (!accessiblePaths) return false
   return accessiblePaths.includes(path)
 }
 
@@ -53,7 +36,7 @@ export function usePermissionCheck() {
           return
         }
 
-        const allowed = hasPathPermission(user.role as UserRole, pathname)
+        const allowed = hasPathPermission(user.accessiblePaths, user.role, pathname)
         setHasPermission(allowed)
 
         if (!allowed) {
