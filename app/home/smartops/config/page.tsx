@@ -527,23 +527,32 @@ export default function ConfigPage() {
     })
   }
 
-  // 更新阈值区间（阈值必须大于上一个，否则被拒绝）
+  // 更新阈值区间
   const updateThresholdRange = (index: number, field: string, valueStr: string) => {
     const parsed = field === 'threshold' ? parseFloat(valueStr) : parseInt(valueStr)
     // 如果输入为空或NaN，不更新
     if (valueStr !== '' && isNaN(parsed)) return
+    setEditingMaintenanceItem(prev => ({
+      ...prev,
+      strategies: prev.strategies?.map((s, i) => i === index ? { ...s, [field]: isNaN(parsed) ? s[field] : parsed } : s) || []
+    }))
+  }
 
-    setEditingMaintenanceItem(prev => {
-      if (field === 'threshold' && index > 0 && !isNaN(parsed)) {
-        if (parsed <= (prev.strategies?.[index - 1]?.threshold ?? 0)) {
-          return prev // 阈值不能小于或等于上一个，拒绝更新
-        }
-      }
-      return {
+  // 失焦时验证阈值（如果输入的值无效，则恢复到上一个有效值）
+  const validateThresholdOnBlur = (index: number, valueStr: string) => {
+    const value = parseFloat(valueStr)
+    if (isNaN(value)) return
+    const strategies = editingMaintenanceItem.strategies || []
+    const prevThreshold = index > 0 ? strategies[index - 1]?.threshold : null
+    if (prevThreshold !== null && value <= prevThreshold) {
+      // 无效值，恢复到比上一个阈值大1
+      const newThreshold = prevThreshold + 1
+      setEditingMaintenanceItem(prev => ({
         ...prev,
-        strategies: prev.strategies?.map((s, i) => i === index ? { ...s, [field]: isNaN(parsed) ? s[field] : parsed } : s) || []
-      }
-    })
+        strategies: prev.strategies?.map((s, i) => i === index ? { ...s, threshold: newThreshold } : s) || []
+      }))
+      alert(`阈值必须大于上一个阈值(${prevThreshold})，已自动调整为${newThreshold}`)
+    }
   }
 
   // 运维信息 - 保存
@@ -962,16 +971,33 @@ export default function ConfigPage() {
                     <Button variant="outline" size="sm" onClick={addThresholdRange}><Plus className="h-4 w-4 mr-1" />增加区间</Button>
                   </div>
                 </div>
-                <p className="text-sm text-muted-foreground">设置多个阈值区间：当检测值 ≤ 阈值时，按对应频次推送（阈值从小到大自动排序）</p>
-                {(editingMaintenanceItem.strategies || []).map((s, index) => (
-                  <div key={index} className="flex items-center gap-2 p-2 bg-muted/30 rounded">
-                    <span className="text-sm w-16">阈值 ≤</span>
-                    <Input type="number" step="any" className="w-28" value={s.threshold ?? ''} onChange={(e) => updateThresholdRange(index, 'threshold', e.target.value)} />
-                    <span className="text-sm w-20">检查频次</span>
-                    <Input type="number" className="w-24" value={s.frequencyDays ?? 0} onChange={(e) => updateThresholdRange(index, 'frequencyDays', e.target.value)} />
-                    <span className="text-sm">天</span>
-                  </div>
-                ))}
+                <p className="text-sm text-muted-foreground">设置多个阈值区间：当检测值 ≤ 阈值时，按对应频次推送（阈值从小到大排序，仅最后一行可编辑）</p>
+                {(editingMaintenanceItem.strategies || []).map((s, index) => {
+                  const strategies = editingMaintenanceItem.strategies || []
+                  const isLastRow = index === strategies.length - 1
+                  return (
+                    <div key={index} className="flex items-center gap-2 p-2 bg-muted/30 rounded">
+                      <span className="text-sm w-16">阈值 ≤</span>
+                      <Input
+                        type="number"
+                        step="any"
+                        className="w-28"
+                        value={s.threshold ?? ''}
+                        disabled={!isLastRow}
+                        onChange={(e) => isLastRow && updateThresholdRange(index, 'threshold', e.target.value)}
+                        onBlur={(e) => isLastRow && validateThresholdOnBlur(index, e.target.value)}
+                      />
+                      <span className="text-sm w-20">检查频次</span>
+                      <Input
+                        type="number"
+                        className="w-24"
+                        value={s.frequencyDays ?? 0}
+                        onChange={(e) => updateThresholdRange(index, 'frequencyDays', e.target.value)}
+                      />
+                      <span className="text-sm">天</span>
+                    </div>
+                  )
+                })}
               </div>
             )}
 
