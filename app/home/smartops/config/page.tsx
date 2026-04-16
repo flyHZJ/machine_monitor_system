@@ -661,8 +661,10 @@ export default function ConfigPage() {
       const recordsData = await recordsRes.json()
       if (recordsData.success && recordsData.data.list.length > 0) {
         const record = recordsData.data.list[0]
-        // 从当前记录时间再往前推1天
-        const currentTime = new Date(record.recordTime)
+        // 从当前记录时间再往前推1天（注意：YYYY-MM-DD HH:mm:ss 格式被 new Date() 解析为 UTC，需手动解析为本地时间）
+        const parts = record.recordTime.match(/(\d+)-(\d+)-(\d+) (\d+):(\d+):(\d+)/)
+        if (!parts) { alert("日期格式解析失败"); return }
+        const currentTime = new Date(Number(parts[1]), Number(parts[2]) - 1, Number(parts[3]), Number(parts[4]), Number(parts[5]), Number(parts[6]))
         currentTime.setDate(currentTime.getDate() - 1)
         const newTimeStr = `${currentTime.getFullYear()}-${String(currentTime.getMonth()+1).padStart(2,'0')}-${String(currentTime.getDate()).padStart(2,'0')} ${String(currentTime.getHours()).padStart(2,'0')}:${String(currentTime.getMinutes()).padStart(2,'0')}:${String(currentTime.getSeconds()).padStart(2,'0')}`
         await fetch(`/api/offline/records/${record.id}`, {
