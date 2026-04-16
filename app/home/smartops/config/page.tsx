@@ -468,6 +468,9 @@ export default function ConfigPage() {
   // 基本信息 - 保存
   const handleSaveBasicItem = async () => {
     if (!selectedPartId || !editingBasicItem.itemName) return
+    if (!editingBasicItem.initialValue && editingBasicItem.initialValue !== '0' && editingBasicItem.initialValue !== 'true' && editingBasicItem.initialValue !== 'false') {
+      alert("请填写初始值"); return
+    }
     try {
       const token = localStorage.getItem("token")
       const isEdit = editingBasicId !== null
@@ -525,6 +528,9 @@ export default function ConfigPage() {
   // 运维信息 - 保存
   const handleSaveMaintenanceItem = async () => {
     if (!selectedPartId || !editingMaintenanceItem.itemName) return
+    if (!editingMaintenanceItem.initialValue && editingMaintenanceItem.initialValue !== '0' && editingMaintenanceItem.initialValue !== 'true' && editingMaintenanceItem.initialValue !== 'false') {
+      alert("请填写初始值"); return
+    }
     try {
       const token = localStorage.getItem("token")
       const isEdit = editingMaintenanceId !== null
@@ -592,6 +598,9 @@ export default function ConfigPage() {
   // 备件信息 - 保存
   const handleSaveSparePart = async () => {
     if (!selectedPartId || !editingSparePart.itemName) return
+    if ((editingSparePart.quantity ?? 0) < 0 || (editingSparePart.price ?? 0) < 0 || (editingSparePart.cycleDays ?? 0) < 0) {
+      alert("数量、价格、周期不能为负数"); return
+    }
     try {
       const token = localStorage.getItem("token")
       const isEdit = editingSpareId !== null
@@ -847,16 +856,16 @@ export default function ConfigPage() {
                 <Input value="无单位（布尔量和字符串不支持单位）" disabled className="bg-muted" />
               )}
             </div>
-            <div className="space-y-2"><Label>初始值</Label>
+            <div className="space-y-2"><Label>初始值（必填）</Label>
               {editingBasicItem.dataType === '数字量' ? (
-                <Input type="number" step="any" value={editingBasicItem.initialValue || ""} onChange={(e) => setEditingBasicItem(prev => ({ ...prev, initialValue: e.target.value }))} placeholder="请输入数值" />
+                <Input type="number" step="any" required value={editingBasicItem.initialValue ?? ""} onChange={(e) => setEditingBasicItem(prev => ({ ...prev, initialValue: e.target.value }))} placeholder="请输入数值" />
               ) : editingBasicItem.dataType === '布尔量' ? (
                 <div className="flex items-center gap-2 pt-2">
                   <Switch checked={editingBasicItem.initialValue === 'true'} onCheckedChange={(v) => setEditingBasicItem(prev => ({ ...prev, initialValue: v ? 'true' : 'false' }))} />
                   <span className="text-sm">{editingBasicItem.initialValue === 'true' ? '开启' : '关闭'}</span>
                 </div>
               ) : (
-                <Input value={editingBasicItem.initialValue || ""} onChange={(e) => setEditingBasicItem(prev => ({ ...prev, initialValue: e.target.value }))} placeholder="请输入文本" />
+                <Input required value={editingBasicItem.initialValue || ""} onChange={(e) => setEditingBasicItem(prev => ({ ...prev, initialValue: e.target.value }))} placeholder="请输入文本" />
               )}
             </div>
             <div className="space-y-2"><Label>备注</Label><Input value={editingBasicItem.remark || ""} onChange={(e) => setEditingBasicItem(prev => ({ ...prev, remark: e.target.value }))} /></div>
@@ -903,16 +912,16 @@ export default function ConfigPage() {
                 <SelectContent><SelectItem value="操作者">操作者</SelectItem><SelectItem value="维护者">维护者</SelectItem><SelectItem value="检测者">检测者</SelectItem><SelectItem value="管理者">管理者</SelectItem></SelectContent>
               </Select>
             </div>
-            <div className="space-y-2"><Label>初始值</Label>
+            <div className="space-y-2"><Label>初始值（必填）</Label>
               {editingMaintenanceItem.dataType === '数字量' ? (
-                <Input type="number" step="any" value={editingMaintenanceItem.initialValue || ""} onChange={(e) => setEditingMaintenanceItem(prev => ({ ...prev, initialValue: e.target.value }))} placeholder="请输入数值" />
+                <Input type="number" step="any" required value={editingMaintenanceItem.initialValue ?? ""} onChange={(e) => setEditingMaintenanceItem(prev => ({ ...prev, initialValue: e.target.value }))} placeholder="请输入数值" />
               ) : editingMaintenanceItem.dataType === '布尔量' ? (
                 <div className="flex items-center gap-2 pt-2">
                   <Switch checked={editingMaintenanceItem.initialValue === 'true'} onCheckedChange={(v) => setEditingMaintenanceItem(prev => ({ ...prev, initialValue: v ? 'true' : 'false' }))} />
                   <span className="text-sm">{editingMaintenanceItem.initialValue === 'true' ? '开启' : '关闭'}</span>
                 </div>
               ) : (
-                <Input value={editingMaintenanceItem.initialValue || ""} onChange={(e) => setEditingMaintenanceItem(prev => ({ ...prev, initialValue: e.target.value }))} placeholder="请输入" />
+                <Input required value={editingMaintenanceItem.initialValue || ""} onChange={(e) => setEditingMaintenanceItem(prev => ({ ...prev, initialValue: e.target.value }))} placeholder="请输入" />
               )}
             </div>
 
@@ -986,9 +995,9 @@ export default function ConfigPage() {
             <div className="space-y-2"><Label>指标</Label><Input value={editingSparePart.spec || ""} onChange={(e) => setEditingSparePart(prev => ({ ...prev, spec: e.target.value }))} /></div>
             <div className="space-y-2"><Label>品牌</Label><Input value={editingSparePart.brand || ""} onChange={(e) => setEditingSparePart(prev => ({ ...prev, brand: e.target.value }))} /></div>
             <div className="grid grid-cols-3 gap-4">
-              <div className="space-y-2"><Label>数量</Label><Input type="number" value={editingSparePart.quantity ?? 0} onChange={(e) => setEditingSparePart(prev => ({ ...prev, quantity: parseInt(e.target.value) }))} /></div>
-              <div className="space-y-2"><Label>价格</Label><Input type="number" step="any" value={editingSparePart.price ?? 0} onChange={(e) => setEditingSparePart(prev => ({ ...prev, price: parseFloat(e.target.value) }))} /></div>
-              <div className="space-y-2"><Label>周期(天)</Label><Input type="number" value={editingSparePart.cycleDays ?? 0} onChange={(e) => setEditingSparePart(prev => ({ ...prev, cycleDays: parseInt(e.target.value) }))} /></div>
+              <div className="space-y-2"><Label>数量</Label><Input type="number" min={0} value={editingSparePart.quantity ?? 0} onChange={(e) => setEditingSparePart(prev => ({ ...prev, quantity: parseInt(e.target.value) || 0 }))} /></div>
+              <div className="space-y-2"><Label>价格（元）</Label><Input type="number" step="any" min={0} value={editingSparePart.price ?? 0} onChange={(e) => setEditingSparePart(prev => ({ ...prev, price: parseFloat(e.target.value) || 0 }))} /></div>
+              <div className="space-y-2"><Label>周期(天)</Label><Input type="number" min={0} value={editingSparePart.cycleDays ?? 0} onChange={(e) => setEditingSparePart(prev => ({ ...prev, cycleDays: parseInt(e.target.value) || 0 }))} /></div>
             </div>
           </div>
           <DialogFooter><Button variant="outline" onClick={() => { setSpareDialogOpen(false); setEditingSpareId(null); setEditingSparePart({}) }}>取消</Button><Button onClick={handleSaveSparePart}>保存</Button></DialogFooter>
