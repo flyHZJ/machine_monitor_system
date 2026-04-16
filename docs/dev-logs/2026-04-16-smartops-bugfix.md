@@ -41,5 +41,15 @@
   - 可删除除第一行外的其他行
   - 布尔量保持两种状态配置
 
+### 5. 单位下拉选择与布尔量策略标签修复
+- **问题1**: 单位输入应该改为下拉选择
+- **解决**: 创建完整的工程单位选项数组（约30个分类），数字量可选所有单位
+- **问题2**: 布尔量策略标签显示"频次"而非"天"
+- **解决**: 布尔量策略的true/false配置标签改为"检查周期"+"天"
+- **问题3**: 布尔量和字符串类型不应该有单位选项
+- **解决**: 非数字量类型强制显示"无单位（布尔量和字符串不支持单位）"的禁用状态
+
 ## Git提交记录
 - `aa75ad7` fix(smartops): add edit, duplicate check, multi-range strategies, type-specific inputs
+- `334bffe` fix(smartops): unit dropdown, boolean strategy label, duplicate check
+- `9dce6c3` chore: regenerate schema-all.sql after consolidation
