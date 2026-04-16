@@ -1,0 +1,70 @@
+/**
+ * 部件管理 API
+ * GET: 获取部件列表
+ * POST: 新增部件
+ */
+import { NextRequest, NextResponse } from 'next/server'
+import { verifyToken, extractTokenFromHeader } from '@/app/lib/auth'
+import { getDb } from '@/app/lib/db'
+
+async function verifyRequest(request: NextRequest) {
+  const authHeader = request.headers.get('authorization')
+  const token = extractTokenFromHeader(authHeader)
+  if (!token) {
+    return { success: false, error: '未登录', code: 'UNAUTHORIZED', status: 401 }
+  }
+  try {
+    const payload = verifyToken(token)
+    return { success: true, payload }
+  } catch {
+    return { success: false, error: 'Token无效', code: 'TOKEN_INVALID', status: 401 }
+  }
+}
+
+export async function GET(request: NextRequest) {
+  const auth = await verifyRequest(request)
+  if (!auth.success) {
+    return NextResponse.json({ success: false, error: auth.error, code: auth.code }, { status: auth.status })
+  }
+
+  try {
+    const db = getDb()
+    const parts = db.prepare('SELECT * FROM offline_parts ORDER BY id DESC').all()
+    return NextResponse.json({ success: true, data: parts, message: '获取成功' })
+  } catch (error) {
+    console.error('获取部件列表失败:', error)
+    return NextResponse.json({ success: false, error: '服务器错误', code: 'SERVER_ERROR' }, { status: 500 })
+  }
+}
+
+export async function POST(request: NextRequest) {
+  const auth = await verifyRequest(request)
+  if (!auth.success) {
+    return NextResponse.json({ success: false, error: auth.error, code: auth.code }, { status: auth.status })
+  }
+
+  try {
+    const body = await request.json()
+    const { partName } = body
+    if (!partName) {
+      return NextResponse.json({ success: false, error: '部件名称不能为空', code: 'MISSING_PARAMS' }, { status: 400 })
+    }
+
+    const db = getDb()
+    // 检查是否已存在
+    const existing = db.prepare('SELECT id FROM offline_parts WHERE partName = ?').get(partName)
+    if (existing) {
+      return NextResponse.json({ success: false, error: '部件已存在', code: 'DUPLICATE' }, { status: 400 })
+    }
+
+    const result = db.prepare('INSERT INTO offline_parts (partName) VALUES (?)').run(partName)
+    return NextResponse.json({
+      success: true,
+      data: { id: result.lastInsertRowid, partName },
+      message: '创建成功'
+    }, { status: 201 })
+  } catch (error) {
+    console.error('创建部件失败:', error)
+    return NextResponse.json({ success: false, error: '服务器错误', code: 'SERVER_ERROR' }, { status: 500 })
+  }
+}

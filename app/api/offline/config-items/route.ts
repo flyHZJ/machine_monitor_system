@@ -1,0 +1,84 @@
+/**
+ * 配置项目 API
+ * GET: 获取配置项目列表（可选按partId筛选）
+ * POST: 新增配置项目
+ */
+import { NextRequest, NextResponse } from 'next/server'
+import { verifyToken, extractTokenFromHeader } from '@/app/lib/auth'
+import { getDb } from '@/app/lib/db'
+
+async function verifyRequest(request: NextRequest) {
+  const authHeader = request.headers.get('authorization')
+  const token = extractTokenFromHeader(authHeader)
+  if (!token) return { success: false, error: '未登录', code: 'UNAUTHORIZED', status: 401 }
+  try {
+    const payload = verifyToken(token)
+    return { success: true, payload }
+  } catch {
+    return { success: false, error: 'Token无效', code: 'TOKEN_INVALID', status: 401 }
+  }
+}
+
+export async function GET(request: NextRequest) {
+  const auth = await verifyRequest(request)
+  if (!auth.success) {
+    return NextResponse.json({ success: false, error: auth.error, code: auth.code }, { status: auth.status })
+  }
+
+  try {
+    const { searchParams } = new URL(request.url)
+    const partId = searchParams.get('partId')
+    const category = searchParams.get('category')
+
+    const db = getDb()
+    let sql = 'SELECT * FROM offline_config_items WHERE 1=1'
+    const params: any[] = []
+
+    if (partId) {
+      sql += ' AND partId = ?'
+      params.push(Number(partId))
+    }
+    if (category) {
+      sql += ' AND category = ?'
+      params.push(category)
+    }
+
+    sql += ' ORDER BY id DESC'
+    const items = db.prepare(sql).all(...params)
+    return NextResponse.json({ success: true, data: items, message: '获取成功' })
+  } catch (error) {
+    console.error('获取配置项目失败:', error)
+    return NextResponse.json({ success: false, error: '服务器错误', code: 'SERVER_ERROR' }, { status: 500 })
+  }
+}
+
+export async function POST(request: NextRequest) {
+  const auth = await verifyRequest(request)
+  if (!auth.success) {
+    return NextResponse.json({ success: false, error: auth.error, code: auth.code }, { status: auth.status })
+  }
+
+  try {
+    const body = await request.json()
+    const { partId, itemName, dataType, dataUnit, initialValue, remark, category, operationRole } = body
+
+    if (!partId || !itemName || !dataType || !category) {
+      return NextResponse.json({ success: false, error: '缺少必填参数', code: 'MISSING_PARAMS' }, { status: 400 })
+    }
+
+    const db = getDb()
+    const result = db.prepare(`
+      INSERT INTO offline_config_items (partId, itemName, dataType, dataUnit, initialValue, remark, category, operationRole)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(partId, itemName, dataType, dataUnit || null, initialValue || null, remark || null, category, operationRole || null)
+
+    return NextResponse.json({
+      success: true,
+      data: { id: result.lastInsertRowid },
+      message: '创建成功'
+    }, { status: 201 })
+  } catch (error) {
+    console.error('创建配置项目失败:', error)
+    return NextResponse.json({ success: false, error: '服务器错误', code: 'SERVER_ERROR' }, { status: 500 })
+  }
+}
