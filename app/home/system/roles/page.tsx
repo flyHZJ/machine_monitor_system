@@ -145,11 +145,11 @@ function ModuleTreeNode({
             : "border-transparent"
         )}
       >
-        {/* 展开/折叠按钮 */}
+        {/* 展开/折叠按钮 - 固定宽度与表头对齐 */}
         {hasChildren ? (
           <button
             onClick={() => setExpanded(!expanded)}
-            className="mr-2 p-1 rounded hover:bg-accent"
+            className="w-8 h-8 flex items-center justify-center mr-2 rounded hover:bg-accent shrink-0"
           >
             {expanded ? (
               <ChevronDown className="h-4 w-4" />
@@ -158,7 +158,7 @@ function ModuleTreeNode({
             )}
           </button>
         ) : (
-          <span className="w-6 mr-2" />
+          <span className="w-8 mr-2 shrink-0" />
         )}
 
         {/* 模块名称 */}
@@ -174,12 +174,12 @@ function ModuleTreeNode({
           </div>
         </div>
 
-        {/* 角色选择 */}
+        {/* 角色选择 - 每列固定宽度与表头对齐 */}
         <div className="flex items-center gap-4 ml-4">
           {ALL_ROLES.map((role) => (
             <label
               key={role}
-              className="flex items-center gap-2 cursor-pointer hover:bg-accent/50 px-2 py-1 rounded"
+              className="w-16 flex items-center justify-center gap-2 cursor-pointer hover:bg-accent/50 px-2 py-1 rounded"
             >
               <Checkbox
                 checked={currentRoles.has(role)}
