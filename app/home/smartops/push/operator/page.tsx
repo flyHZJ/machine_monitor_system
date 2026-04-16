@@ -8,7 +8,7 @@ import { Switch } from "@/components/ui/switch"
 import { Label } from "@/components/ui/label"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { ChevronDown, ChevronUp, FileText } from "lucide-react"
+import { ChevronDown, ChevronUp, FileText, RefreshCw } from "lucide-react"
 import { usePermissionCheck } from "@/app/hooks/usePermission"
 
 interface PushItem {
@@ -20,6 +20,13 @@ interface PushItem {
   dataUnit: string
   lastDays: number
   lastResult: string
+}
+
+interface CurrentUser {
+  id: number
+  userName: string
+  role: string
+  department: string
 }
 
 export default function OperatorPushPage() {
@@ -35,19 +42,59 @@ function PushPageComponent({ role, title }: { role: string, title: string }) {
   const [currentItem, setCurrentItem] = useState<PushItem | null>(null)
   const [recordValue, setRecordValue] = useState<string>("")
   const [remark, setRemark] = useState("")
+  const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null)
 
   const fetchPushList = useCallback(async () => {
+    if (!currentUser) return
     setLoading(true)
     try {
       const token = localStorage.getItem("token")
-      const res = await fetch(`/api/offline/push?role=${encodeURIComponent(role)}`, { headers: { Authorization: `Bearer ${token}` } })
+      // 使用当前用户实际角色获取推送列表
+      const res = await fetch(`/api/offline/push?role=${encodeURIComponent(currentUser.role)}`, { headers: { Authorization: `Bearer ${token}` } })
       const data = await res.json()
       if (data.success) setPushList(data.data)
     } catch (error) { console.error("获取推送列表失败:", error) }
     finally { setLoading(false) }
-  }, [role])
+  }, [currentUser])
 
-  useEffect(() => { fetchPushList() }, [fetchPushList])
+  // 获取当前用户信息
+  useEffect(() => {
+    const fetchCurrentUser = async () => {
+      const token = localStorage.getItem("token")
+      if (!token) return
+      try {
+        const res = await fetch("/api/auth/me", { headers: { Authorization: `Bearer ${token}` } })
+        const data = await res.json()
+        if (data.success) {
+          setCurrentUser({
+            id: data.data.id,
+            userName: data.data.userName,
+            role: data.data.role,
+            department: data.data.department
+          })
+        }
+      } catch (error) { console.error("获取用户信息失败:", error) }
+    }
+    fetchCurrentUser()
+  }, [])
+
+  // 页面可见性变化时自动刷新（从其他页面返回时更新数据）
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (!document.hidden && currentUser) {
+        fetchPushList()
+      }
+    }
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange)
+  }, [currentUser, fetchPushList])
+
+  // 页面聚焦时自动刷新
+  useEffect(() => {
+    const handleFocus = () => { if (currentUser) fetchPushList() }
+    window.addEventListener('focus', handleFocus)
+    return () => window.removeEventListener('focus', handleFocus)
+  }, [currentUser, fetchPushList])
 
   const handleRecord = (item: PushItem) => {
     setCurrentItem(item)
@@ -57,13 +104,9 @@ function PushPageComponent({ role, title }: { role: string, title: string }) {
   }
 
   const handleSubmitRecord = async () => {
-    if (!currentItem || !recordValue) return
+    if (!currentItem || !recordValue || !currentUser) return
     try {
       const token = localStorage.getItem("token")
-      const meRes = await fetch("/api/auth/me", { headers: { Authorization: `Bearer ${token}` } })
-      const meData = await meRes.json()
-      if (!meData.success) { alert("获取用户信息失败"); return }
-
       await fetch("/api/offline/records", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
@@ -71,10 +114,10 @@ function PushPageComponent({ role, title }: { role: string, title: string }) {
           partId: currentItem.partId,
           itemId: currentItem.configItemId,
           recordValue,
-          recordUserId: meData.data.id,
-          recordUserName: meData.data.userName,
-          recordDepartment: meData.data.department,
-          operationRole: role,
+          recordUserId: currentUser.id,
+          recordUserName: currentUser.userName,
+          recordDepartment: currentUser.department,
+          operationRole: currentUser.role,
           remark
         })
       })
@@ -91,7 +134,8 @@ function PushPageComponent({ role, title }: { role: string, title: string }) {
       <div className="max-w-7xl mx-auto space-y-6">
         <div className="flex items-center gap-3">
           <div className="p-2 bg-primary/10 rounded-lg"><FileText className="h-6 w-6 text-primary" /></div>
-          <div><h1 className="text-2xl font-bold">{title}</h1><p className="text-sm text-muted-foreground">待填写的运维检测项</p></div>
+          <div className="flex-1"><h1 className="text-2xl font-bold">{currentUser ? `${currentUser.role}推送表单` : title}</h1><p className="text-sm text-muted-foreground">待填写的运维检测项 {currentUser ? `（${currentUser.userName}）` : ''}</p></div>
+          <Button variant="outline" size="sm" className="gap-1" onClick={fetchPushList} disabled={loading}><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />刷新</Button>
         </div>
 
         <Card>
@@ -130,7 +174,7 @@ function PushPageComponent({ role, title }: { role: string, title: string }) {
                             <div className="grid grid-cols-2 gap-4 text-sm">
                               <div>数据类型：{item.dataType}</div>
                               <div>数据单位：{item.dataUnit}</div>
-                              <div>操作角色：{role}</div>
+                              <div>操作角色：{currentUser?.role || role}</div>
                               <div>距上次记录：{item.lastDays === -1 ? "从未记录" : `${item.lastDays}天`}</div>
                               <div>上次结果：{item.lastResult || "无"}</div>
                             </div>
