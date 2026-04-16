@@ -661,14 +661,14 @@ export default function ConfigPage() {
       const recordsData = await recordsRes.json()
       if (recordsData.success && recordsData.data.list.length > 0) {
         const record = recordsData.data.list[0]
-        // 计算1天前的时间
-        const oneDayAgo = new Date()
-        oneDayAgo.setDate(oneDayAgo.getDate() - 1)
-        const oneDayAgoStr = oneDayAgo.toISOString().slice(0, 19).replace('T', ' ')
+        // 从当前记录时间再往前推1天
+        const currentTime = new Date(record.recordTime)
+        currentTime.setDate(currentTime.getDate() - 1)
+        const newTimeStr = currentTime.toISOString().slice(0, 19).replace('T', ' ')
         await fetch(`/api/offline/records/${record.id}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-          body: JSON.stringify({ recordTime: oneDayAgoStr })
+          body: JSON.stringify({ recordTime: newTimeStr })
         })
         alert("已将该项目的最后记录时间提前1天")
       } else {
