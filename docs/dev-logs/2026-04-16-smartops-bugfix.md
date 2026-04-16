@@ -54,8 +54,17 @@
 - **原因**: shadcn/ui 的 Select.Item 不允许 value 为空字符串
 - **解决**: 将空单位选项从 `value: ''` 改为 `value: '无'`，编辑时也将空值规范化为 '无'
 
+### 7. 初始值必填与备件非负数验证
+- **问题1**: 初始值没有必填校验
+- **解决**: 初始值 label 改为"初始值（必填）"，保存时增加验证
+- **问题2**: 备件信息价格标签不是"价格（元）"
+- **解决**: 将标签改为"价格（元）"
+- **问题3**: 数量、价格、周期可以为负数
+- **解决**: 增加 min=0 限制，保存时校验不能为负
+
 ## Git提交记录
 - `aa75ad7` fix(smartops): add edit, duplicate check, multi-range strategies, type-specific inputs
 - `334bffe` fix(smartops): unit dropdown, boolean strategy label, duplicate check
 - `9dce6c3` chore: regenerate schema-all.sql after consolidation
 - `32a6cd1` fix(smartops): replace empty string unit value with '无'
+- `3ca4fb2` fix(smartops): add required validation for initial values and non-negative for spare parts
