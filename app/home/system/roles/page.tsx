@@ -138,7 +138,7 @@ function ModuleTreeNode({
     <div className={cn("select-none", depth > 0 && "ml-6")}>
       <div
         className={cn(
-          "flex items-center py-2 px-3 rounded-lg transition-colors min-w-[480px]",
+          "flex items-center py-2 px-3 rounded-lg transition-colors min-w-[600px]",
           "hover:bg-accent/50 border-l-2",
           depth === 0
             ? "border-primary bg-accent/20"
@@ -175,7 +175,7 @@ function ModuleTreeNode({
         </div>
 
         {/* 角色选择 - 每列固定宽度与表头对齐 */}
-        <div className="grid grid-cols-4 gap-4 w-72 shrink-0">
+        <div className="grid grid-cols-4 gap-8 w-96 shrink-0">
           {ALL_ROLES.map((role) => (
             <label
               key={role}
@@ -784,10 +784,10 @@ export default function RolePermissionPage() {
                 ) : (
                   <div className="space-y-2 overflow-x-auto">
                     {/* 表头 */}
-                    <div className="flex items-center py-2 px-3 text-sm font-medium text-muted-foreground border-b min-w-[480px]">
+                    <div className="flex items-center py-2 px-3 text-sm font-medium text-muted-foreground border-b min-w-[600px]">
                       <span className="w-8 mr-2" />
                       <span className="flex-1">模块名称</span>
-                      <div className="grid grid-cols-4 gap-4 w-72 shrink-0">
+                      <div className="grid grid-cols-4 gap-8 w-96 shrink-0">
                         {ALL_ROLES.map((role) => (
                           <span key={role} className="text-center">
                             {role}
