@@ -1,0 +1,44 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - generic [ref=e4]:
+        - generic [ref=e5]:
+          - img [ref=e6]
+          - generic [ref=e8]: 机床监控
+        - navigation
+      - generic [ref=e9]:
+        - button "切换到暗色主题" [ref=e10]
+        - generic [ref=e13]: U
+        - button "退出" [ref=e14]:
+          - img [ref=e15]
+          - generic [ref=e18]: 退出
+    - generic [ref=e19]:
+      - complementary [ref=e20]:
+        - navigation [ref=e21]
+        - button "折叠侧边栏" [ref=e22]:
+          - img [ref=e23]
+      - main [ref=e24]:
+        - generic [ref=e25]:
+          - generic [ref=e26]:
+            - img [ref=e28]
+            - generic [ref=e31]:
+              - heading "全表搜索填写" [level=1] [ref=e32]
+              - paragraph [ref=e33]: 运维全表数据搜索与填写
+          - generic [ref=e34]:
+            - heading "搜索条件" [level=3] [ref=e36]:
+              - img [ref=e37]
+              - text: 搜索条件
+            - generic [ref=e40]:
+              - textbox "请输入搜索关键词" [ref=e41]
+              - button "搜索" [ref=e42]:
+                - img [ref=e43]
+                - text: 搜索
+          - generic [ref=e46]:
+            - generic [ref=e47]:
+              - heading "数据列表" [level=3] [ref=e48]:
+                - img [ref=e49]
+                - text: 数据列表
+              - paragraph [ref=e52]: 此处显示运维全表数据
+            - paragraph [ref=e55]: 数据表格区域 - 待开发
+  - button "Open Next.js Dev Tools" [ref=e61] [cursor=pointer]:
+    - img [ref=e62]

@@ -31,6 +31,20 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     const { itemName, model, spec, brand, quantity, price, cycleDays } = body
 
     const db = getDb()
+
+    // 重名检查
+    if (itemName) {
+      const current = db.prepare('SELECT partId FROM offline_spare_parts WHERE id = ?').get(Number(id)) as { partId: number } | undefined
+      if (current) {
+        const duplicate = db.prepare(
+          'SELECT id FROM offline_spare_parts WHERE partId = ? AND itemName = ? AND id != ?'
+        ).get(current.partId, itemName, Number(id))
+        if (duplicate) {
+          return NextResponse.json({ success: false, error: '该备件名称已存在', code: 'DUPLICATE_NAME' }, { status: 400 })
+        }
+      }
+    }
+
     db.prepare(`
       UPDATE offline_spare_parts
       SET itemName = ?, model = ?, spec = ?, brand = ?, quantity = ?, price = ?, cycleDays = ?, updatedAt = CURRENT_TIMESTAMP

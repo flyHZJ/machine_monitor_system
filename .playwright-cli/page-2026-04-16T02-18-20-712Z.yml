@@ -1,0 +1,215 @@
+- generic [ref=e1]:
+  - button "Open Next.js Dev Tools" [ref=e29] [cursor=pointer]:
+    - img [ref=e30]
+  - alert [ref=e33]
+  - generic [ref=e326]:
+    - banner [ref=e327]:
+      - generic [ref=e328]:
+        - generic [ref=e329]:
+          - img [ref=e330]
+          - generic [ref=e332]: 机床监控
+        - navigation [ref=e333]:
+          - button "🤖 智能运维" [ref=e334]:
+            - generic [ref=e335]: 🤖
+            - text: 智能运维
+          - button "⚙️ 系统管理" [ref=e336]:
+            - generic [ref=e337]: ⚙️
+            - text: 系统管理
+      - generic [ref=e338]:
+        - button "切换到暗色主题" [ref=e339]:
+          - img [ref=e340]
+        - generic [ref=e342]:
+          - generic [ref=e343]: W
+          - generic [ref=e344]:
+            - text: 技术部
+            - generic [ref=e345]: (管理者)
+        - button "退出" [ref=e346]:
+          - img [ref=e347]
+          - generic [ref=e350]: 退出
+    - generic [ref=e351]:
+      - complementary [ref=e352]:
+        - navigation [ref=e353]:
+          - button "👤 用户管理" [ref=e355]:
+            - generic [ref=e356]:
+              - generic [ref=e357]: 👤
+              - generic [ref=e358]: 用户管理
+          - button "🔐 角色权限" [ref=e360]:
+            - generic [ref=e361]:
+              - generic [ref=e362]: 🔐
+              - generic [ref=e363]: 角色权限
+          - button "⚙️ 系统设置" [ref=e365]:
+            - generic [ref=e366]:
+              - generic [ref=e367]: ⚙️
+              - generic [ref=e368]: 系统设置
+            - img [ref=e369]
+        - button "折叠侧边栏" [ref=e371]:
+          - img [ref=e372]
+      - main [ref=e373]:
+        - generic [ref=e374]:
+          - generic [ref=e375]:
+            - generic [ref=e376]:
+              - img [ref=e377]
+              - generic [ref=e379]:
+                - heading "角色权限配置" [level=1] [ref=e380]
+                - paragraph [ref=e381]: 配置各角色可访问的系统模块，管理者拥有所有权限
+            - generic [ref=e382]:
+              - button "保存配置" [disabled]:
+                - img
+                - text: 保存配置
+          - generic [ref=e383]:
+            - tablist [ref=e384]:
+              - tab "模块视角" [ref=e385]:
+                - img
+                - text: 模块视角
+              - tab "角色视角" [active] [selected] [ref=e386]:
+                - img
+                - text: 角色视角
+            - tabpanel "角色视角" [ref=e629]:
+              - generic [ref=e630]:
+                - generic [ref=e631]:
+                  - heading "按角色查看权限" [level=3] [ref=e632]:
+                    - img [ref=e633]
+                    - text: 按角色查看权限
+                  - paragraph [ref=e638]: 查看和管理每个角色可访问的模块
+                - generic [ref=e640]:
+                  - generic [ref=e641]:
+                    - generic [ref=e643]:
+                      - heading "管理者" [level=3] [ref=e644]:
+                        - img [ref=e645]
+                        - text: 管理者
+                      - generic [ref=e651]: 11 个模块
+                    - generic [ref=e653]:
+                      - generic [ref=e655]:
+                        - paragraph [ref=e656]: user-mgmt
+                        - paragraph [ref=e657]: /home/system/users
+                      - generic [ref=e659]:
+                        - paragraph [ref=e660]: role-mgmt
+                        - paragraph [ref=e661]: /home/system/roles
+                      - paragraph [ref=e664]: settings
+                      - generic [ref=e666]:
+                        - paragraph [ref=e667]: basic-settings
+                        - paragraph [ref=e668]: /home/system/settings/basic
+                      - generic [ref=e670]:
+                        - paragraph [ref=e671]: advanced-settings
+                        - paragraph [ref=e672]: /home/system/settings/advanced
+                      - paragraph [ref=e675]: ops-full
+                      - generic [ref=e677]:
+                        - paragraph [ref=e678]: search-fill
+                        - paragraph [ref=e679]: /home/smartops/search-fill
+                      - generic [ref=e681]:
+                        - paragraph [ref=e682]: history
+                        - paragraph [ref=e683]: /home/smartops/history
+                      - paragraph [ref=e686]: spare-parts
+                      - generic [ref=e688]:
+                        - paragraph [ref=e689]: inventory
+                        - paragraph [ref=e690]: /home/smartops/inventory
+                      - generic [ref=e692]:
+                        - paragraph [ref=e693]: in-out
+                        - paragraph [ref=e694]: /home/smartops/in-out
+                  - generic [ref=e695]:
+                    - generic [ref=e697]:
+                      - heading "维护者" [level=3] [ref=e698]:
+                        - img [ref=e699]
+                        - text: 维护者
+                      - generic [ref=e704]:
+                        - generic [ref=e705]: 7 个模块
+                        - button "添加" [ref=e706]:
+                          - img [ref=e707]
+                          - text: 添加
+                    - generic [ref=e709]:
+                      - generic [ref=e710]:
+                        - paragraph [ref=e712]: settings
+                        - button [ref=e713]:
+                          - img [ref=e714]
+                      - generic [ref=e717]:
+                        - paragraph [ref=e719]: ops-full
+                        - button [ref=e720]:
+                          - img [ref=e721]
+                      - generic [ref=e724]:
+                        - generic [ref=e725]:
+                          - paragraph [ref=e726]: search-fill
+                          - paragraph [ref=e727]: /home/smartops/search-fill
+                        - button [ref=e728]:
+                          - img [ref=e729]
+                      - generic [ref=e732]:
+                        - generic [ref=e733]:
+                          - paragraph [ref=e734]: history
+                          - paragraph [ref=e735]: /home/smartops/history
+                        - button [ref=e736]:
+                          - img [ref=e737]
+                      - generic [ref=e740]:
+                        - paragraph [ref=e742]: spare-parts
+                        - button [ref=e743]:
+                          - img [ref=e744]
+                      - generic [ref=e747]:
+                        - generic [ref=e748]:
+                          - paragraph [ref=e749]: inventory
+                          - paragraph [ref=e750]: /home/smartops/inventory
+                        - button [ref=e751]:
+                          - img [ref=e752]
+                      - generic [ref=e755]:
+                        - generic [ref=e756]:
+                          - paragraph [ref=e757]: in-out
+                          - paragraph [ref=e758]: /home/smartops/in-out
+                        - button [ref=e759]:
+                          - img [ref=e760]
+                  - generic [ref=e763]:
+                    - generic [ref=e765]:
+                      - heading "检测者" [level=3] [ref=e766]:
+                        - img [ref=e767]
+                        - text: 检测者
+                      - generic [ref=e772]:
+                        - generic [ref=e773]: 4 个模块
+                        - button "添加" [ref=e774]:
+                          - img [ref=e775]
+                          - text: 添加
+                    - generic [ref=e777]:
+                      - generic [ref=e778]:
+                        - paragraph [ref=e780]: settings
+                        - button [ref=e781]:
+                          - img [ref=e782]
+                      - generic [ref=e785]:
+                        - paragraph [ref=e787]: ops-full
+                        - button [ref=e788]:
+                          - img [ref=e789]
+                      - generic [ref=e792]:
+                        - generic [ref=e793]:
+                          - paragraph [ref=e794]: search-fill
+                          - paragraph [ref=e795]: /home/smartops/search-fill
+                        - button [ref=e796]:
+                          - img [ref=e797]
+                      - generic [ref=e800]:
+                        - generic [ref=e801]:
+                          - paragraph [ref=e802]: history
+                          - paragraph [ref=e803]: /home/smartops/history
+                        - button [ref=e804]:
+                          - img [ref=e805]
+                  - generic [ref=e808]:
+                    - generic [ref=e810]:
+                      - heading "操作者" [level=3] [ref=e811]:
+                        - img [ref=e812]
+                        - text: 操作者
+                      - generic [ref=e817]:
+                        - generic [ref=e818]: 2 个模块
+                        - button "添加" [ref=e819]:
+                          - img [ref=e820]
+                          - text: 添加
+                    - generic [ref=e822]:
+                      - generic [ref=e823]:
+                        - paragraph [ref=e825]: ops-full
+                        - button [ref=e826]:
+                          - img [ref=e827]
+                      - generic [ref=e830]:
+                        - generic [ref=e831]:
+                          - paragraph [ref=e832]: search-fill
+                          - paragraph [ref=e833]: /home/smartops/search-fill
+                        - button [ref=e834]:
+                          - img [ref=e835]
+          - alert [ref=e621]:
+            - generic [ref=e622]:
+              - strong [ref=e623]: 配置说明：
+              - list [ref=e624]:
+                - listitem [ref=e625]: 管理者拥有所有模块的访问权限，不可修改
+                - listitem [ref=e626]: 模块视角：勾选子菜单会自动勾选所有父菜单；取消父菜单会自动取消所有子菜单
+                - listitem [ref=e627]: 角色视角：可以添加或移除角色的模块权限
+                - listitem [ref=e628]: 修改配置后需要点击"保存配置"按钮才能生效

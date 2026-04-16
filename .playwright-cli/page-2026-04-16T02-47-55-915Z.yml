@@ -1,0 +1,94 @@
+- generic [active] [ref=e1]:
+  - button "Open Next.js Dev Tools" [ref=e29] [cursor=pointer]:
+    - img [ref=e30]
+  - alert [ref=e33]
+  - generic [ref=e34]:
+    - banner [ref=e35]:
+      - generic [ref=e36]:
+        - generic [ref=e37]:
+          - img [ref=e38]
+          - generic [ref=e40]: 机床监控
+        - navigation [ref=e41]:
+          - button "🤖 智能运维" [ref=e42]:
+            - generic [ref=e43]: 🤖
+            - text: 智能运维
+          - button "⚙️ 系统管理" [ref=e44]:
+            - generic [ref=e45]: ⚙️
+            - text: 系统管理
+      - generic [ref=e46]:
+        - button "切换到暗色主题" [ref=e47]:
+          - img [ref=e48]
+        - generic [ref=e50]:
+          - generic [ref=e51]: I
+          - generic [ref=e52]:
+            - text: 检测部
+            - generic [ref=e53]: (检测者)
+        - button "退出" [ref=e54]:
+          - img [ref=e55]
+          - generic [ref=e58]: 退出
+    - generic [ref=e59]:
+      - complementary [ref=e60]:
+        - navigation [ref=e61]:
+          - button "📋 运维全表" [ref=e63]:
+            - generic [ref=e64]:
+              - generic [ref=e65]: 📋
+              - generic [ref=e66]: 运维全表
+            - img [ref=e67]
+        - button "折叠侧边栏" [ref=e69]:
+          - img [ref=e70]
+      - main [ref=e71]:
+        - generic [ref=e72]:
+          - generic [ref=e73]:
+            - img [ref=e75]
+            - generic [ref=e77]:
+              - heading "欢迎回来，inspector01" [level=1] [ref=e78]
+              - paragraph [ref=e79]: 您当前的角色是 检测者， 部门为 检测部
+          - generic [ref=e80]:
+            - generic [ref=e81]:
+              - generic [ref=e82]:
+                - img [ref=e84]
+                - generic [ref=e87]:
+                  - heading "用户信息" [level=3] [ref=e88]
+                  - paragraph [ref=e89]: 当前登录账号信息
+              - generic [ref=e90]:
+                - generic [ref=e91]:
+                  - generic [ref=e92]: 用户名
+                  - generic [ref=e93]: inspector01
+                - generic [ref=e94]:
+                  - generic [ref=e95]: 用户ID
+                  - generic [ref=e96]: "6"
+            - generic [ref=e97]:
+              - generic [ref=e98]:
+                - img [ref=e100]
+                - generic [ref=e104]:
+                  - heading "部门信息" [level=3] [ref=e105]
+                  - paragraph [ref=e106]: 所属组织架构
+              - generic [ref=e107]:
+                - generic [ref=e108]:
+                  - generic [ref=e109]: 部门
+                  - generic [ref=e110]: 检测部
+                - generic [ref=e111]:
+                  - generic [ref=e112]: 角色
+                  - generic [ref=e113]: 检测者
+            - generic [ref=e114]:
+              - generic [ref=e115]:
+                - img [ref=e117]
+                - generic [ref=e119]:
+                  - heading "系统状态" [level=3] [ref=e120]
+                  - paragraph [ref=e121]: 当前系统运行状态
+              - generic [ref=e122]:
+                - generic [ref=e123]:
+                  - generic [ref=e124]: 系统状态
+                  - generic [ref=e125]: 正常运行
+                - generic [ref=e126]:
+                  - generic [ref=e127]: 登录时间
+                  - generic [ref=e128]: 10:47:53
+          - generic [ref=e129]:
+            - generic [ref=e130]:
+              - img [ref=e131]
+              - heading "使用提示" [level=3] [ref=e133]
+            - list [ref=e135]:
+              - listitem [ref=e136]: 点击顶部导航栏切换一级菜单
+              - listitem [ref=e137]: 左侧侧边栏显示二级和三级菜单，点击可展开/折叠
+              - listitem [ref=e138]: 点击菜单项可在右侧工作区显示对应内容
+              - listitem [ref=e139]: 使用右上角的主题切换按钮可在亮色/暗色模式间切换

@@ -1,0 +1,26 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - button "切换到暗色主题" [ref=e3]
+    - generic [ref=e6]:
+      - generic [ref=e7]:
+        - img [ref=e9]
+        - heading "设备监控系统" [level=3] [ref=e11]
+        - paragraph [ref=e12]: 请输入您的账号和密码登录
+      - generic [ref=e13]:
+        - generic [ref=e14]:
+          - generic [ref=e15]:
+            - text: 用户名
+            - textbox "用户名" [ref=e16]:
+              - /placeholder: 请输入用户名
+          - generic [ref=e17]:
+            - text: 密码
+            - textbox "密码" [ref=e18]:
+              - /placeholder: 请输入密码
+        - generic [ref=e19]:
+          - button "登录" [ref=e20]
+          - paragraph [ref=e21]:
+            - text: 还没有账号？
+            - link "立即注册" [ref=e22] [cursor=pointer]:
+              - /url: /register
+  - button "Open Next.js Dev Tools" [ref=e28] [cursor=pointer]:
+    - img [ref=e29]

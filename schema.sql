@@ -45,9 +45,18 @@ INSERT OR IGNORE INTO menu_permissions (moduleId, modulePath, menuType, parentId
 ('basic-settings', '/home/system/settings/basic', 'submenu', 'settings', '["管理者", "维护者"]'),
 ('advanced-settings', '/home/system/settings/advanced', 'submenu', 'settings', '["管理者"]'),
 -- 智能运维模块
+-- 运维配置
+('ops-config', '/home/smartops/config', 'sidebar', 'smartops', '["管理者", "维护者"]'),
+-- 运维推送
+('ops-push', NULL, 'sidebar', 'smartops', '["操作者", "维护者", "检测者", "管理者"]'),
+('push-operator', '/home/smartops/push/operator', 'submenu', 'ops-push', '["操作者", "维护者", "检测者", "管理者"]'),
+('push-maintainer', '/home/smartops/push/maintainer', 'submenu', 'ops-push', '["维护者", "检测者", "管理者"]'),
+('push-inspector', '/home/smartops/push/inspector', 'submenu', 'ops-push', '["检测者", "管理者"]'),
+-- 运维全表
 ('ops-full', NULL, 'sidebar', 'smartops', '["操作者", "维护者", "检测者", "管理者"]'),
 ('search-fill', '/home/smartops/search-fill', 'submenu', 'ops-full', '["操作者", "维护者", "检测者", "管理者"]'),
 ('history', '/home/smartops/history', 'submenu', 'ops-full', '["维护者", "检测者", "管理者"]'),
+-- 备品备件
 ('spare-parts', NULL, 'sidebar', 'smartops', '["维护者", "管理者"]'),
 ('inventory', '/home/smartops/inventory', 'submenu', 'spare-parts', '["维护者", "管理者"]'),
 ('in-out', '/home/smartops/in-out', 'submenu', 'spare-parts', '["维护者", "管理者"]');

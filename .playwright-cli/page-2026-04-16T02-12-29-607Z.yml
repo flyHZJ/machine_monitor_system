@@ -1,0 +1,333 @@
+- generic [active] [ref=e1]:
+  - button "Open Next.js Dev Tools" [ref=e28] [cursor=pointer]:
+    - img [ref=e29]
+  - alert [ref=e34]
+  - generic [ref=e327]:
+    - banner [ref=e328]:
+      - generic [ref=e329]:
+        - generic [ref=e330]:
+          - img [ref=e331]
+          - generic [ref=e333]: 机床监控
+        - navigation [ref=e334]:
+          - button "🤖 智能运维" [ref=e335]:
+            - generic [ref=e336]: 🤖
+            - text: 智能运维
+          - button "⚙️ 系统管理" [ref=e337]:
+            - generic [ref=e338]: ⚙️
+            - text: 系统管理
+      - generic [ref=e339]:
+        - button "切换到暗色主题" [ref=e340]:
+          - img [ref=e341]
+        - generic [ref=e343]:
+          - generic [ref=e344]: W
+          - generic [ref=e345]:
+            - text: 技术部
+            - generic [ref=e346]: (管理者)
+        - button "退出" [ref=e347]:
+          - img [ref=e348]
+          - generic [ref=e351]: 退出
+    - generic [ref=e352]:
+      - complementary [ref=e353]:
+        - navigation [ref=e354]:
+          - button "👤 用户管理" [ref=e356]:
+            - generic [ref=e357]:
+              - generic [ref=e358]: 👤
+              - generic [ref=e359]: 用户管理
+          - button "🔐 角色权限" [ref=e361]:
+            - generic [ref=e362]:
+              - generic [ref=e363]: 🔐
+              - generic [ref=e364]: 角色权限
+          - button "⚙️ 系统设置" [ref=e366]:
+            - generic [ref=e367]:
+              - generic [ref=e368]: ⚙️
+              - generic [ref=e369]: 系统设置
+            - img [ref=e370]
+        - button "折叠侧边栏" [ref=e372]:
+          - img [ref=e373]
+      - main [ref=e374]:
+        - generic [ref=e375]:
+          - generic [ref=e376]:
+            - generic [ref=e377]:
+              - img [ref=e378]
+              - generic [ref=e380]:
+                - heading "角色权限配置" [level=1] [ref=e381]
+                - paragraph [ref=e382]: 配置各角色可访问的系统模块，管理者拥有所有权限
+            - generic [ref=e383]:
+              - button "保存配置" [disabled]:
+                - img
+                - text: 保存配置
+          - alert [ref=e635]:
+            - img [ref=e636]
+            - generic [ref=e638]: 权限配置保存成功
+          - generic [ref=e384]:
+            - tablist [ref=e385]:
+              - tab "模块视角" [selected] [ref=e386]:
+                - img
+                - text: 模块视角
+              - tab "角色视角" [ref=e387]:
+                - img
+                - text: 角色视角
+            - tabpanel "模块视角" [ref=e388]:
+              - generic [ref=e389]:
+                - generic [ref=e390]:
+                  - heading "按模块配置权限" [level=3] [ref=e391]:
+                    - img [ref=e392]
+                    - text: 按模块配置权限
+                  - paragraph [ref=e394]: 为每个模块选择允许的角色，选中子菜单会自动选中父菜单
+                - generic [ref=e396]:
+                  - generic [ref=e639]:
+                    - generic [ref=e640]: 模块名称
+                    - generic [ref=e641]:
+                      - generic [ref=e642]: 管理者
+                      - generic [ref=e643]: 维护者
+                      - generic [ref=e644]: 检测者
+                      - generic [ref=e645]: 操作者
+                  - generic [ref=e647]:
+                    - generic [ref=e649]:
+                      - generic [ref=e650]: user-mgmt
+                      - generic [ref=e651]: (/home/system/users)
+                    - generic [ref=e652]:
+                      - generic [ref=e653] [cursor=pointer]:
+                        - checkbox "管理者" [checked] [disabled] [ref=e654]:
+                          - generic:
+                            - img
+                        - generic [ref=e655]: 管理者
+                      - generic [ref=e656] [cursor=pointer]:
+                        - checkbox "维护者" [ref=e657]
+                        - generic [ref=e658]: 维护者
+                      - generic [ref=e659] [cursor=pointer]:
+                        - checkbox "检测者" [ref=e660]
+                        - generic [ref=e661]: 检测者
+                      - generic [ref=e662] [cursor=pointer]:
+                        - checkbox "操作者" [ref=e663]
+                        - generic [ref=e664]: 操作者
+                  - generic [ref=e666]:
+                    - generic [ref=e668]:
+                      - generic [ref=e669]: role-mgmt
+                      - generic [ref=e670]: (/home/system/roles)
+                    - generic [ref=e671]:
+                      - generic [ref=e672] [cursor=pointer]:
+                        - checkbox "管理者" [checked] [disabled] [ref=e673]:
+                          - generic:
+                            - img
+                        - generic [ref=e674]: 管理者
+                      - generic [ref=e675] [cursor=pointer]:
+                        - checkbox "维护者" [ref=e676]
+                        - generic [ref=e677]: 维护者
+                      - generic [ref=e678] [cursor=pointer]:
+                        - checkbox "检测者" [ref=e679]
+                        - generic [ref=e680]: 检测者
+                      - generic [ref=e681] [cursor=pointer]:
+                        - checkbox "操作者" [ref=e682]
+                        - generic [ref=e683]: 操作者
+                  - generic [ref=e684]:
+                    - generic [ref=e685]:
+                      - button [ref=e686]:
+                        - img [ref=e687]
+                      - generic [ref=e691]: settings
+                      - generic [ref=e692]:
+                        - generic [ref=e693] [cursor=pointer]:
+                          - checkbox "管理者" [checked] [disabled] [ref=e694]:
+                            - generic:
+                              - img
+                          - generic [ref=e695]: 管理者
+                        - generic [ref=e696] [cursor=pointer]:
+                          - checkbox "维护者" [checked] [ref=e697]:
+                            - generic:
+                              - img
+                          - generic [ref=e698]: 维护者
+                        - generic [ref=e699] [cursor=pointer]:
+                          - checkbox "检测者" [checked] [ref=e700]:
+                            - generic:
+                              - img
+                          - generic [ref=e701]: 检测者
+                        - generic [ref=e702] [cursor=pointer]:
+                          - checkbox "操作者" [ref=e703]
+                          - generic [ref=e704]: 操作者
+                    - generic [ref=e705]:
+                      - generic [ref=e707]:
+                        - generic [ref=e709]:
+                          - generic [ref=e710]: basic-settings
+                          - generic [ref=e711]: (/home/system/settings/basic)
+                        - generic [ref=e712]:
+                          - generic [ref=e713] [cursor=pointer]:
+                            - checkbox "管理者" [checked] [disabled] [ref=e714]:
+                              - generic:
+                                - img
+                            - generic [ref=e715]: 管理者
+                          - generic [ref=e716] [cursor=pointer]:
+                            - checkbox "维护者" [ref=e717]
+                            - generic [ref=e718]: 维护者
+                          - generic [ref=e719] [cursor=pointer]:
+                            - checkbox "检测者" [ref=e720]
+                            - generic [ref=e721]: 检测者
+                          - generic [ref=e722] [cursor=pointer]:
+                            - checkbox "操作者" [ref=e723]
+                            - generic [ref=e724]: 操作者
+                      - generic [ref=e726]:
+                        - generic [ref=e728]:
+                          - generic [ref=e729]: advanced-settings
+                          - generic [ref=e730]: (/home/system/settings/advanced)
+                        - generic [ref=e731]:
+                          - generic [ref=e732] [cursor=pointer]:
+                            - checkbox "管理者" [checked] [disabled] [ref=e733]:
+                              - generic:
+                                - img
+                            - generic [ref=e734]: 管理者
+                          - generic [ref=e735] [cursor=pointer]:
+                            - checkbox "维护者" [ref=e736]
+                            - generic [ref=e737]: 维护者
+                          - generic [ref=e738] [cursor=pointer]:
+                            - checkbox "检测者" [ref=e739]
+                            - generic [ref=e740]: 检测者
+                          - generic [ref=e741] [cursor=pointer]:
+                            - checkbox "操作者" [ref=e742]
+                            - generic [ref=e743]: 操作者
+                  - generic [ref=e744]:
+                    - generic [ref=e745]:
+                      - button [ref=e746]:
+                        - img [ref=e747]
+                      - generic [ref=e751]: ops-full
+                      - generic [ref=e752]:
+                        - generic [ref=e753] [cursor=pointer]:
+                          - checkbox "管理者" [checked] [disabled] [ref=e754]:
+                            - generic:
+                              - img
+                          - generic [ref=e755]: 管理者
+                        - generic [ref=e756] [cursor=pointer]:
+                          - checkbox "维护者" [checked] [ref=e757]:
+                            - generic:
+                              - img
+                          - generic [ref=e758]: 维护者
+                        - generic [ref=e759] [cursor=pointer]:
+                          - checkbox "检测者" [checked] [ref=e760]:
+                            - generic:
+                              - img
+                          - generic [ref=e761]: 检测者
+                        - generic [ref=e762] [cursor=pointer]:
+                          - checkbox "操作者" [checked] [ref=e763]:
+                            - generic:
+                              - img
+                          - generic [ref=e764]: 操作者
+                    - generic [ref=e765]:
+                      - generic [ref=e767]:
+                        - generic [ref=e769]:
+                          - generic [ref=e770]: search-fill
+                          - generic [ref=e771]: (/home/smartops/search-fill)
+                        - generic [ref=e772]:
+                          - generic [ref=e773] [cursor=pointer]:
+                            - checkbox "管理者" [checked] [disabled] [ref=e774]:
+                              - generic:
+                                - img
+                            - generic [ref=e775]: 管理者
+                          - generic [ref=e776] [cursor=pointer]:
+                            - checkbox "维护者" [checked] [ref=e777]:
+                              - generic:
+                                - img
+                            - generic [ref=e778]: 维护者
+                          - generic [ref=e779] [cursor=pointer]:
+                            - checkbox "检测者" [checked] [ref=e780]:
+                              - generic:
+                                - img
+                            - generic [ref=e781]: 检测者
+                          - generic [ref=e782] [cursor=pointer]:
+                            - checkbox "操作者" [checked] [ref=e783]:
+                              - generic:
+                                - img
+                            - generic [ref=e784]: 操作者
+                      - generic [ref=e786]:
+                        - generic [ref=e788]:
+                          - generic [ref=e789]: history
+                          - generic [ref=e790]: (/home/smartops/history)
+                        - generic [ref=e791]:
+                          - generic [ref=e792] [cursor=pointer]:
+                            - checkbox "管理者" [checked] [disabled] [ref=e793]:
+                              - generic:
+                                - img
+                            - generic [ref=e794]: 管理者
+                          - generic [ref=e795] [cursor=pointer]:
+                            - checkbox "维护者" [checked] [ref=e796]:
+                              - generic:
+                                - img
+                            - generic [ref=e797]: 维护者
+                          - generic [ref=e798] [cursor=pointer]:
+                            - checkbox "检测者" [checked] [ref=e799]:
+                              - generic:
+                                - img
+                            - generic [ref=e800]: 检测者
+                          - generic [ref=e801] [cursor=pointer]:
+                            - checkbox "操作者" [ref=e802]
+                            - generic [ref=e803]: 操作者
+                  - generic [ref=e804]:
+                    - generic [ref=e805]:
+                      - button [ref=e806]:
+                        - img [ref=e807]
+                      - generic [ref=e811]: spare-parts
+                      - generic [ref=e812]:
+                        - generic [ref=e813] [cursor=pointer]:
+                          - checkbox "管理者" [checked] [disabled] [ref=e814]:
+                            - generic:
+                              - img
+                          - generic [ref=e815]: 管理者
+                        - generic [ref=e816] [cursor=pointer]:
+                          - checkbox "维护者" [checked] [ref=e817]:
+                            - generic:
+                              - img
+                          - generic [ref=e818]: 维护者
+                        - generic [ref=e819] [cursor=pointer]:
+                          - checkbox "检测者" [ref=e820]
+                          - generic [ref=e821]: 检测者
+                        - generic [ref=e822] [cursor=pointer]:
+                          - checkbox "操作者" [ref=e823]
+                          - generic [ref=e824]: 操作者
+                    - generic [ref=e825]:
+                      - generic [ref=e827]:
+                        - generic [ref=e829]:
+                          - generic [ref=e830]: inventory
+                          - generic [ref=e831]: (/home/smartops/inventory)
+                        - generic [ref=e832]:
+                          - generic [ref=e833] [cursor=pointer]:
+                            - checkbox "管理者" [checked] [disabled] [ref=e834]:
+                              - generic:
+                                - img
+                            - generic [ref=e835]: 管理者
+                          - generic [ref=e836] [cursor=pointer]:
+                            - checkbox "维护者" [checked] [ref=e837]:
+                              - generic:
+                                - img
+                            - generic [ref=e838]: 维护者
+                          - generic [ref=e839] [cursor=pointer]:
+                            - checkbox "检测者" [ref=e840]
+                            - generic [ref=e841]: 检测者
+                          - generic [ref=e842] [cursor=pointer]:
+                            - checkbox "操作者" [ref=e843]
+                            - generic [ref=e844]: 操作者
+                      - generic [ref=e846]:
+                        - generic [ref=e848]:
+                          - generic [ref=e849]: in-out
+                          - generic [ref=e850]: (/home/smartops/in-out)
+                        - generic [ref=e851]:
+                          - generic [ref=e852] [cursor=pointer]:
+                            - checkbox "管理者" [checked] [disabled] [ref=e853]:
+                              - generic:
+                                - img
+                            - generic [ref=e854]: 管理者
+                          - generic [ref=e855] [cursor=pointer]:
+                            - checkbox "维护者" [checked] [ref=e856]:
+                              - generic:
+                                - img
+                            - generic [ref=e857]: 维护者
+                          - generic [ref=e858] [cursor=pointer]:
+                            - checkbox "检测者" [ref=e859]
+                            - generic [ref=e860]: 检测者
+                          - generic [ref=e861] [cursor=pointer]:
+                            - checkbox "操作者" [ref=e862]
+                            - generic [ref=e863]: 操作者
+          - alert [ref=e622]:
+            - generic [ref=e623]:
+              - strong [ref=e624]: 配置说明：
+              - list [ref=e625]:
+                - listitem [ref=e626]: 管理者拥有所有模块的访问权限，不可修改
+                - listitem [ref=e627]: 模块视角：勾选子菜单会自动勾选所有父菜单；取消父菜单会自动取消所有子菜单
+                - listitem [ref=e628]: 角色视角：可以添加或移除角色的模块权限
+                - listitem [ref=e629]: 修改配置后需要点击"保存配置"按钮才能生效

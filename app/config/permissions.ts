@@ -99,6 +99,52 @@ export function getDefaultPermissions(): ModulePermission[] {
 // 智能运维菜单权限配置
 export const smartopsPermissions: ModulePermission[] = [
   {
+    moduleId: "ops-config",
+    moduleName: "运维配置",
+    icon: "⚙️",
+    path: "/home/smartops/config",
+    menuType: "sidebar",
+    parentId: "smartops",
+    requiredRoles: ["管理者", "维护者"],
+  },
+  {
+    moduleId: "ops-push",
+    moduleName: "运维推送",
+    icon: "📢",
+    menuType: "sidebar",
+    parentId: "smartops",
+    requiredRoles: ["操作者", "维护者", "检测者", "管理者"],
+    children: [
+      {
+        moduleId: "push-operator",
+        moduleName: "操作者推送",
+        icon: "👷",
+        path: "/home/smartops/push/operator",
+        menuType: "submenu",
+        parentId: "ops-push",
+        requiredRoles: ["操作者", "维护者", "检测者", "管理者"],
+      },
+      {
+        moduleId: "push-maintainer",
+        moduleName: "维护者推送",
+        icon: "🔧",
+        path: "/home/smartops/push/maintainer",
+        menuType: "submenu",
+        parentId: "ops-push",
+        requiredRoles: ["维护者", "检测者", "管理者"],
+      },
+      {
+        moduleId: "push-inspector",
+        moduleName: "检测者推送",
+        icon: "🔍",
+        path: "/home/smartops/push/inspector",
+        menuType: "submenu",
+        parentId: "ops-push",
+        requiredRoles: ["检测者", "管理者"],
+      },
+    ],
+  },
+  {
     moduleId: "ops-full",
     moduleName: "运维全表",
     icon: "📋",

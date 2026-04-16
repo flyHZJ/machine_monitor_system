@@ -1,0 +1,60 @@
+- generic [active] [ref=e1]:
+  - button "Open Next.js Dev Tools" [ref=e28] [cursor=pointer]:
+    - img [ref=e29]
+  - alert [ref=e34]
+  - generic [ref=e139]:
+    - banner [ref=e140]:
+      - generic [ref=e141]:
+        - generic [ref=e142]:
+          - img [ref=e143]
+          - generic [ref=e145]: 机床监控
+        - navigation [ref=e146]:
+          - button "🤖 智能运维" [ref=e147]:
+            - generic [ref=e148]: 🤖
+            - text: 智能运维
+      - generic [ref=e149]:
+        - button "切换到暗色主题" [ref=e150]:
+          - img [ref=e151]
+        - generic [ref=e153]:
+          - generic [ref=e154]: O
+          - generic [ref=e155]:
+            - text: 操作部
+            - generic [ref=e156]: (操作者)
+        - button "退出" [ref=e157]:
+          - img [ref=e158]
+          - generic [ref=e161]: 退出
+    - generic [ref=e162]:
+      - complementary [ref=e163]:
+        - navigation [ref=e164]:
+          - generic [ref=e165]:
+            - button "📋 运维全表" [ref=e166]:
+              - generic [ref=e167]:
+                - generic [ref=e168]: 📋
+                - generic [ref=e169]: 运维全表
+              - img [ref=e170]
+            - button "全表搜索填写" [ref=e173]
+        - button "折叠侧边栏" [ref=e174]:
+          - img [ref=e175]
+      - main [ref=e176]:
+        - generic [ref=e177]:
+          - generic [ref=e178]:
+            - img [ref=e180]
+            - generic [ref=e183]:
+              - heading "全表搜索填写" [level=1] [ref=e184]
+              - paragraph [ref=e185]: 运维全表数据搜索与填写
+          - generic [ref=e186]:
+            - heading "搜索条件" [level=3] [ref=e188]:
+              - img [ref=e189]
+              - text: 搜索条件
+            - generic [ref=e192]:
+              - textbox "请输入搜索关键词" [ref=e193]
+              - button "搜索" [ref=e194]:
+                - img [ref=e195]
+                - text: 搜索
+          - generic [ref=e198]:
+            - generic [ref=e199]:
+              - heading "数据列表" [level=3] [ref=e200]:
+                - img [ref=e201]
+                - text: 数据列表
+              - paragraph [ref=e204]: 此处显示运维全表数据
+            - paragraph [ref=e207]: 数据表格区域 - 待开发

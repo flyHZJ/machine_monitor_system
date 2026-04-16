@@ -31,6 +31,21 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     const { itemName, dataType, dataUnit, initialValue, remark, operationRole } = body
 
     const db = getDb()
+
+    // 重名检查：同一部件下同类目中项目名不能重复（排除自己）
+    if (itemName) {
+      // 先获取当前记录确定partId和category
+      const current = db.prepare('SELECT partId, category FROM offline_config_items WHERE id = ?').get(Number(id)) as { partId: number, category: string } | undefined
+      if (current) {
+        const duplicate = db.prepare(
+          'SELECT id FROM offline_config_items WHERE partId = ? AND category = ? AND itemName = ? AND id != ?'
+        ).get(current.partId, current.category, itemName, Number(id))
+        if (duplicate) {
+          return NextResponse.json({ success: false, error: '该项目名称已存在', code: 'DUPLICATE_NAME' }, { status: 400 })
+        }
+      }
+    }
+
     db.prepare(`
       UPDATE offline_config_items
       SET itemName = ?, dataType = ?, dataUnit = ?, initialValue = ?, remark = ?, operationRole = ?, updatedAt = CURRENT_TIMESTAMP

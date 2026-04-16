@@ -1,0 +1,63 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - generic [ref=e4]:
+        - generic [ref=e5]:
+          - img [ref=e6]
+          - generic [ref=e8]: 机床监控
+        - navigation
+      - generic [ref=e9]:
+        - button "切换到暗色主题" [ref=e10]
+        - generic [ref=e13]: U
+        - button "退出" [ref=e14]:
+          - img [ref=e15]
+          - generic [ref=e18]: 退出
+    - generic [ref=e19]:
+      - complementary [ref=e20]:
+        - navigation [ref=e21]
+        - button "折叠侧边栏" [ref=e22]:
+          - img [ref=e23]
+      - main [ref=e24]:
+        - generic [ref=e25]:
+          - generic [ref=e26]:
+            - img [ref=e28]
+            - generic [ref=e32]:
+              - heading "全表历史记录" [level=1] [ref=e33]
+              - paragraph [ref=e34]: 查看历史操作记录
+          - generic [ref=e35]:
+            - generic [ref=e36]:
+              - heading "今日记录" [level=3] [ref=e38]
+              - generic [ref=e40]: "128"
+            - generic [ref=e41]:
+              - heading "本周记录" [level=3] [ref=e43]
+              - generic [ref=e45]: "856"
+            - generic [ref=e46]:
+              - heading "本月记录" [level=3] [ref=e48]
+              - generic [ref=e50]: 3,420
+          - generic [ref=e51]:
+            - generic [ref=e52]:
+              - heading "历史记录列表" [level=3] [ref=e53]:
+                - img [ref=e54]
+                - text: 历史记录列表
+              - paragraph [ref=e56]: 显示所有历史操作记录
+            - generic [ref=e58]:
+              - generic [ref=e59]:
+                - img [ref=e60]
+                - generic [ref=e63]:
+                  - paragraph [ref=e64]: "操作记录 #1"
+                  - paragraph [ref=e65]: 2025-04-13 10:30:00
+                - generic [ref=e66]: 已完成
+              - generic [ref=e67]:
+                - img [ref=e68]
+                - generic [ref=e71]:
+                  - paragraph [ref=e72]: "操作记录 #2"
+                  - paragraph [ref=e73]: 2025-04-13 10:30:00
+                - generic [ref=e74]: 已完成
+              - generic [ref=e75]:
+                - img [ref=e76]
+                - generic [ref=e79]:
+                  - paragraph [ref=e80]: "操作记录 #3"
+                  - paragraph [ref=e81]: 2025-04-13 10:30:00
+                - generic [ref=e82]: 已完成
+  - button "Open Next.js Dev Tools" [ref=e88] [cursor=pointer]:
+    - img [ref=e89]

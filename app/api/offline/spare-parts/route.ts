@@ -58,6 +58,15 @@ export async function POST(request: NextRequest) {
     }
 
     const db = getDb()
+
+    // 重名检查：同一部件下备件名称不能重复
+    const existing = db.prepare(
+      'SELECT id FROM offline_spare_parts WHERE partId = ? AND itemName = ?'
+    ).get(partId, itemName)
+    if (existing) {
+      return NextResponse.json({ success: false, error: '该备件名称已存在', code: 'DUPLICATE_NAME' }, { status: 400 })
+    }
+
     const result = db.prepare(`
       INSERT INTO offline_spare_parts (partId, itemName, model, spec, brand, quantity, price, cycleDays)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?)

@@ -1,0 +1,91 @@
+- generic [active] [ref=e1]:
+  - button "Open Next.js Dev Tools" [ref=e28] [cursor=pointer]:
+    - img [ref=e29]
+  - alert [ref=e34]
+  - generic [ref=e35]:
+    - banner [ref=e36]:
+      - generic [ref=e37]:
+        - generic [ref=e38]:
+          - img [ref=e39]
+          - generic [ref=e41]: 机床监控
+        - navigation [ref=e42]:
+          - button "🤖 智能运维" [ref=e43]:
+            - generic [ref=e44]: 🤖
+            - text: 智能运维
+      - generic [ref=e45]:
+        - button "切换到暗色主题" [ref=e46]:
+          - img [ref=e47]
+        - generic [ref=e49]:
+          - generic [ref=e50]: O
+          - generic [ref=e51]:
+            - text: 操作部
+            - generic [ref=e52]: (操作者)
+        - button "退出" [ref=e53]:
+          - img [ref=e54]
+          - generic [ref=e57]: 退出
+    - generic [ref=e58]:
+      - complementary [ref=e59]:
+        - navigation [ref=e60]:
+          - button "📋 运维全表" [ref=e62]:
+            - generic [ref=e63]:
+              - generic [ref=e64]: 📋
+              - generic [ref=e65]: 运维全表
+            - img [ref=e66]
+        - button "折叠侧边栏" [ref=e68]:
+          - img [ref=e69]
+      - main [ref=e70]:
+        - generic [ref=e71]:
+          - generic [ref=e72]:
+            - img [ref=e74]
+            - generic [ref=e76]:
+              - heading "欢迎回来，operator01" [level=1] [ref=e77]
+              - paragraph [ref=e78]: 您当前的角色是 操作者， 部门为 操作部
+          - generic [ref=e79]:
+            - generic [ref=e80]:
+              - generic [ref=e81]:
+                - img [ref=e83]
+                - generic [ref=e86]:
+                  - heading "用户信息" [level=3] [ref=e87]
+                  - paragraph [ref=e88]: 当前登录账号信息
+              - generic [ref=e89]:
+                - generic [ref=e90]:
+                  - generic [ref=e91]: 用户名
+                  - generic [ref=e92]: operator01
+                - generic [ref=e93]:
+                  - generic [ref=e94]: 用户ID
+                  - generic [ref=e95]: "7"
+            - generic [ref=e96]:
+              - generic [ref=e97]:
+                - img [ref=e99]
+                - generic [ref=e103]:
+                  - heading "部门信息" [level=3] [ref=e104]
+                  - paragraph [ref=e105]: 所属组织架构
+              - generic [ref=e106]:
+                - generic [ref=e107]:
+                  - generic [ref=e108]: 部门
+                  - generic [ref=e109]: 操作部
+                - generic [ref=e110]:
+                  - generic [ref=e111]: 角色
+                  - generic [ref=e112]: 操作者
+            - generic [ref=e113]:
+              - generic [ref=e114]:
+                - img [ref=e116]
+                - generic [ref=e118]:
+                  - heading "系统状态" [level=3] [ref=e119]
+                  - paragraph [ref=e120]: 当前系统运行状态
+              - generic [ref=e121]:
+                - generic [ref=e122]:
+                  - generic [ref=e123]: 系统状态
+                  - generic [ref=e124]: 正常运行
+                - generic [ref=e125]:
+                  - generic [ref=e126]: 登录时间
+                  - generic [ref=e127]: 10:11:36
+          - generic [ref=e128]:
+            - generic [ref=e129]:
+              - img [ref=e130]
+              - heading "使用提示" [level=3] [ref=e132]
+            - list [ref=e134]:
+              - listitem [ref=e135]: 点击顶部导航栏切换一级菜单
+              - listitem [ref=e136]: 左侧侧边栏显示二级和三级菜单，点击可展开/折叠
+              - listitem [ref=e137]: 点击菜单项可在右侧工作区显示对应内容
+              - listitem [ref=e138]: 使用右上角的主题切换按钮可在亮色/暗色模式间切换

@@ -1,0 +1,109 @@
+- generic [active] [ref=e1]:
+  - button "Open Next.js Dev Tools" [ref=e29] [cursor=pointer]:
+    - img [ref=e30]
+  - alert [ref=e33]
+  - generic [ref=e147]:
+    - banner [ref=e148]:
+      - generic [ref=e149]:
+        - generic [ref=e150]:
+          - img [ref=e151]
+          - generic [ref=e153]: 机床监控
+        - navigation [ref=e154]:
+          - button "🤖 智能运维" [ref=e155]:
+            - generic [ref=e156]: 🤖
+            - text: 智能运维
+          - button "⚙️ 系统管理" [ref=e157]:
+            - generic [ref=e158]: ⚙️
+            - text: 系统管理
+      - generic [ref=e159]:
+        - button "切换到暗色主题" [ref=e160]:
+          - img [ref=e161]
+        - generic [ref=e163]:
+          - generic [ref=e164]: M
+          - generic [ref=e165]:
+            - text: 维护部
+            - generic [ref=e166]: (维护者)
+        - button "退出" [ref=e167]:
+          - img [ref=e168]
+          - generic [ref=e171]: 退出
+    - generic [ref=e172]:
+      - complementary [ref=e173]:
+        - navigation [ref=e174]:
+          - generic [ref=e175]:
+            - button "⚙️ 系统设置" [ref=e176]:
+              - generic [ref=e177]:
+                - generic [ref=e178]: ⚙️
+                - generic [ref=e179]: 系统设置
+              - img [ref=e180]
+            - button "基础设置" [ref=e183]
+        - button "折叠侧边栏" [ref=e184]:
+          - img [ref=e185]
+      - main [ref=e186]:
+        - generic [ref=e187]:
+          - generic [ref=e188]:
+            - img [ref=e190]
+            - generic [ref=e193]:
+              - heading "基础设置" [level=1] [ref=e194]
+              - paragraph [ref=e195]: 系统基础参数配置
+          - generic [ref=e196]:
+            - generic [ref=e197]:
+              - heading "通知设置" [level=3] [ref=e198]:
+                - img [ref=e199]
+                - text: 通知设置
+              - paragraph [ref=e202]: 配置系统通知方式
+            - generic [ref=e203]:
+              - generic [ref=e204]:
+                - generic [ref=e205]:
+                  - text: 邮件通知
+                  - paragraph [ref=e206]: 系统异常时发送邮件通知
+                - switch [checked] [ref=e207]
+              - generic [ref=e208]:
+                - generic [ref=e209]:
+                  - text: 短信通知
+                  - paragraph [ref=e210]: 紧急事件发送短信通知
+                - switch [ref=e211]
+              - generic [ref=e212]:
+                - generic [ref=e213]:
+                  - text: 站内消息
+                  - paragraph [ref=e214]: 在系统内显示通知消息
+                - switch [checked] [ref=e215]
+          - generic [ref=e216]:
+            - generic [ref=e217]:
+              - heading "安全设置" [level=3] [ref=e218]:
+                - img [ref=e219]
+                - text: 安全设置
+              - paragraph [ref=e221]: 配置系统安全参数
+            - generic [ref=e222]:
+              - generic [ref=e223]:
+                - generic [ref=e224]:
+                  - text: 登录验证码
+                  - paragraph [ref=e225]: 登录时要求输入验证码
+                - switch [checked] [ref=e226]
+              - generic [ref=e227]:
+                - generic [ref=e228]:
+                  - text: 异地登录提醒
+                  - paragraph [ref=e229]: 检测到异地登录时发送提醒
+                - switch [checked] [ref=e230]
+              - generic [ref=e231]:
+                - generic [ref=e232]:
+                  - text: 密码定期更换
+                  - paragraph [ref=e233]: 要求用户定期更换密码
+                - switch [ref=e234]
+          - generic [ref=e235]:
+            - generic [ref=e236]:
+              - heading "系统设置" [level=3] [ref=e237]:
+                - img [ref=e238]
+                - text: 系统设置
+              - paragraph [ref=e241]: 配置系统运行参数
+            - generic [ref=e242]:
+              - generic [ref=e243]:
+                - generic [ref=e244]:
+                  - text: 自动保存
+                  - paragraph [ref=e245]: 表单数据自动保存
+                - switch [checked] [ref=e246]
+              - generic [ref=e247]:
+                - generic [ref=e248]:
+                  - text: 调试模式
+                  - paragraph [ref=e249]: 显示详细的错误信息
+                - switch [ref=e250]
+          - button "保存设置" [ref=e252]

@@ -67,6 +67,15 @@ export async function POST(request: NextRequest) {
     }
 
     const db = getDb()
+
+    // 重名检查：同一部件下同类目中项目名不能重复
+    const existing = db.prepare(
+      'SELECT id FROM offline_config_items WHERE partId = ? AND category = ? AND itemName = ?'
+    ).get(partId, category, itemName)
+    if (existing) {
+      return NextResponse.json({ success: false, error: '该项目名称已存在', code: 'DUPLICATE_NAME' }, { status: 400 })
+    }
+
     const result = db.prepare(`
       INSERT INTO offline_config_items (partId, itemName, dataType, dataUnit, initialValue, remark, category, operationRole)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?)

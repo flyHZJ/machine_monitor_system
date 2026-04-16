@@ -1,0 +1,101 @@
+- generic [ref=e1]:
+  - generic [active]:
+    - generic [ref=e149]:
+      - generic [ref=e150]:
+        - generic [ref=e151]:
+          - navigation [ref=e152]:
+            - button "previous" [disabled] [ref=e153]:
+              - img "previous" [ref=e154]
+            - generic [ref=e156]:
+              - generic [ref=e157]: 1/
+              - text: "2"
+            - button "next" [ref=e158] [cursor=pointer]:
+              - img "next" [ref=e159]
+          - img
+        - generic [ref=e161]:
+          - generic [ref=e162]:
+            - img [ref=e163]
+            - generic "Latest available version is detected (16.2.3)." [ref=e165]: Next.js 16.2.3
+            - generic [ref=e166]: Turbopack
+          - img
+      - generic [ref=e167]:
+        - dialog "Console Error" [ref=e168]:
+          - generic [ref=e171]:
+            - generic [ref=e172]:
+              - generic [ref=e173]:
+                - generic [ref=e175]: Console Error
+                - generic [ref=e176]:
+                  - button "Copy Error Info" [ref=e177] [cursor=pointer]:
+                    - img [ref=e178]
+                  - link "Go to related documentation" [ref=e180] [cursor=pointer]:
+                    - /url: https://react.dev/link/rules-of-hooks
+                    - img [ref=e181]
+                  - button "Attach Node.js inspector" [ref=e183] [cursor=pointer]:
+                    - img [ref=e184]
+              - generic [ref=e192]:
+                - generic [ref=e193]:
+                  - text: "React has detected a change in the order of Hooks called by UserManagementPage. This will lead to bugs and errors if not fixed. For more information, read the Rules of Hooks:"
+                  - link "https://react.dev/link/rules-of-hooks" [ref=e194] [cursor=pointer]:
+                    - /url: https://react.dev/link/rules-of-hooks
+                  - text: Previous render Next render ------------------------------------------------------ 1. useContext useContext 2. useContext useContext 3. useContext useContext 4. useState useState 5. useState useState 6. useEffect useEffect 7. undefined useState ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                - button "Show More" [ref=e196] [cursor=pointer]
+            - generic [ref=e197]:
+              - generic [ref=e198]:
+                - paragraph [ref=e200]:
+                  - img [ref=e202]
+                  - generic [ref=e205]: app/home/system/users/page.tsx (89:37) @ UserManagementPage
+                  - button "Open in editor" [ref=e206] [cursor=pointer]:
+                    - img [ref=e208]
+                - generic [ref=e211]:
+                  - generic [ref=e212]: 87 |
+                  - generic [ref=e213]: 88 | // 列表数据状态
+                  - generic [ref=e214]: "> 89 | const [users, setUsers] = useState<User[]>([])"
+                  - generic [ref=e215]: "| ^"
+                  - generic [ref=e216]: 90 | const [loading, setLoading] = useState(false)
+                  - generic [ref=e217]: "91 | const [pagination, setPagination] = useState({"
+                  - generic [ref=e218]: "92 | page: 1,"
+              - generic [ref=e219]:
+                - generic [ref=e220]:
+                  - paragraph [ref=e221]:
+                    - text: Call Stack
+                    - generic [ref=e222]: "19"
+                  - button "Show 18 ignore-listed frame(s)" [ref=e223] [cursor=pointer]:
+                    - text: Show 18 ignore-listed frame(s)
+                    - img [ref=e224]
+                - generic [ref=e226]:
+                  - generic [ref=e227]:
+                    - text: UserManagementPage
+                    - button "Open UserManagementPage in editor" [ref=e228] [cursor=pointer]:
+                      - img [ref=e229]
+                  - text: app/home/system/users/page.tsx (89:37)
+          - generic [ref=e231]: "1"
+          - generic [ref=e232]: "2"
+        - contentinfo [ref=e233]:
+          - region "Error feedback" [ref=e234]:
+            - paragraph [ref=e235]:
+              - link "Was this helpful?" [ref=e236] [cursor=pointer]:
+                - /url: https://nextjs.org/telemetry#error-feedback
+            - button "Mark as helpful" [ref=e237] [cursor=pointer]:
+              - img [ref=e238]
+            - button "Mark as not helpful" [ref=e241] [cursor=pointer]:
+              - img [ref=e242]
+    - generic [ref=e27] [cursor=pointer]:
+      - button "Open Next.js Dev Tools" [ref=e28]:
+        - img [ref=e29]
+      - generic [ref=e244]:
+        - button "Open issues overlay" [ref=e245]:
+          - generic [ref=e246]:
+            - generic [ref=e247]: "1"
+            - generic [ref=e248]: "2"
+          - generic [ref=e249]:
+            - text: Issue
+            - generic [ref=e250]: s
+        - button "Collapse issues badge" [ref=e251]:
+          - img [ref=e252]
+  - generic [ref=e255]:
+    - img [ref=e256]
+    - heading "This page couldn’t load" [level=1] [ref=e258]
+    - paragraph [ref=e259]: Reload to try again, or go back.
+    - generic [ref=e260]:
+      - button "Reload" [ref=e262] [cursor=pointer]
+      - button "Back" [ref=e263] [cursor=pointer]

@@ -10,7 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Plus, Trash2, Upload, Download } from "lucide-react"
+import { Switch } from "@/components/ui/switch"
+import { Plus, Trash2, Upload, Download, Pencil, X } from "lucide-react"
 import { usePermissionCheck } from "@/app/hooks/usePermission"
 
 interface Part {
@@ -30,12 +31,12 @@ interface ConfigItem {
 }
 
 interface Strategy {
-  id: number
+  id?: number
   strategyType: string
-  threshold: number
-  frequencyDays: number
-  trueFrequencyDays: number
-  falseFrequencyDays: number
+  threshold?: number
+  frequencyDays?: number
+  trueFrequencyDays?: number
+  falseFrequencyDays?: number
 }
 
 interface SparePart {
@@ -64,6 +65,11 @@ export default function ConfigPage() {
   const [basicDialogOpen, setBasicDialogOpen] = useState(false)
   const [maintenanceDialogOpen, setMaintenanceDialogOpen] = useState(false)
   const [spareDialogOpen, setSpareDialogOpen] = useState(false)
+
+  // 编辑状态：null = 新增，number = 编辑
+  const [editingBasicId, setEditingBasicId] = useState<number | null>(null)
+  const [editingMaintenanceId, setEditingMaintenanceId] = useState<number | null>(null)
+  const [editingSpareId, setEditingSpareId] = useState<number | null>(null)
 
   // 新增/编辑数据
   const [editingBasicItem, setEditingBasicItem] = useState<Partial<ConfigItem>>({})
@@ -112,6 +118,207 @@ export default function ConfigPage() {
     }
   }, [selectedPartId, fetchPartDetails])
 
+  // 打开新增弹窗
+  const openBasicAdd = () => {
+    setEditingBasicId(null)
+    setEditingBasicItem({})
+    setBasicDialogOpen(true)
+  }
+
+  // 打开编辑弹窗
+  const openBasicEdit = (item: ConfigItem) => {
+    setEditingBasicId(item.id)
+    setEditingBasicItem({ ...item })
+    setBasicDialogOpen(true)
+  }
+
+  // 基本信息 - 保存
+  const handleSaveBasicItem = async () => {
+    if (!selectedPartId || !editingBasicItem.itemName) return
+    try {
+      const token = localStorage.getItem("token")
+      const isEdit = editingBasicId !== null
+      const url = isEdit ? `/api/offline/config-items/${editingBasicId}` : "/api/offline/config-items"
+      const method = isEdit ? "PUT" : "POST"
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ ...editingBasicItem, partId: selectedPartId, category: "basic" })
+      })
+      const data = await res.json()
+      if (data.success) {
+        setBasicDialogOpen(false)
+        setEditingBasicItem({})
+        setEditingBasicId(null)
+        fetchPartDetails(selectedPartId)
+      } else alert(data.error)
+    } catch (error) { console.error("保存基本信息失败:", error) }
+  }
+
+  // 基本信息 - 删除
+  const handleDeleteBasicItem = async (id: number) => {
+    if (!confirm("确定要删除该项目吗？")) return
+    try {
+      const token = localStorage.getItem("token")
+      await fetch(`/api/offline/config-items/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } })
+      if (selectedPartId) fetchPartDetails(selectedPartId)
+    } catch (error) { console.error("删除基本信息失败:", error) }
+  }
+
+  // 打开运维信息新增/编辑
+  const openMaintenanceAdd = () => {
+    setEditingMaintenanceId(null)
+    setEditingMaintenanceItem({ strategies: [] })
+    setMaintenanceDialogOpen(true)
+  }
+
+  const openMaintenanceEdit = (item: ConfigItem & { strategies: Strategy[] }) => {
+    setEditingMaintenanceId(item.id)
+    setEditingMaintenanceItem({ ...item })
+    setMaintenanceDialogOpen(true)
+  }
+
+  // 添加阈值区间
+  const addThresholdRange = () => {
+    setEditingMaintenanceItem(prev => ({
+      ...prev,
+      strategies: [...(prev.strategies || []), { strategyType: 'threshold', threshold: 0, frequencyDays: 0 }]
+    }))
+  }
+
+  // 删除阈值区间
+  const removeThresholdRange = (index: number) => {
+    setEditingMaintenanceItem(prev => ({
+      ...prev,
+      strategies: prev.strategies?.filter((_, i) => i !== index) || []
+    }))
+  }
+
+  // 更新阈值区间
+  const updateThresholdRange = (index: number, field: string, value: number) => {
+    setEditingMaintenanceItem(prev => ({
+      ...prev,
+      strategies: prev.strategies?.map((s, i) => i === index ? { ...s, [field]: value } : s) || []
+    }))
+  }
+
+  // 运维信息 - 保存
+  const handleSaveMaintenanceItem = async () => {
+    if (!selectedPartId || !editingMaintenanceItem.itemName) return
+    try {
+      const token = localStorage.getItem("token")
+      const isEdit = editingMaintenanceId !== null
+      const url = isEdit ? `/api/offline/config-items/${editingMaintenanceId}` : "/api/offline/config-items"
+      const method = isEdit ? "PUT" : "POST"
+
+      // 构建请求体
+      const body: any = {
+        itemName: editingMaintenanceItem.itemName,
+        dataType: editingMaintenanceItem.dataType,
+        dataUnit: editingMaintenanceItem.dataUnit,
+        initialValue: editingMaintenanceItem.initialValue,
+        remark: editingMaintenanceItem.remark,
+        operationRole: editingMaintenanceItem.operationRole,
+        partId: selectedPartId,
+        category: "maintenance"
+      }
+
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify(body)
+      })
+      const data = await res.json()
+      if (data.success) {
+        // 保存策略（编辑模式下先删除旧策略再新增）
+        if (isEdit) {
+          // 删除旧策略
+          const strategiesRes = await fetch(`/api/offline/strategies?configItemId=${editingMaintenanceId}`, { headers: { Authorization: `Bearer ${token}` } })
+          const strategiesData = await strategiesRes.json()
+          if (strategiesData.success) {
+            for (const s of strategiesData.data) {
+              await fetch(`/api/offline/strategies/${s.id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } })
+            }
+          }
+        }
+
+        // 保存新策略
+        const strategies = editingMaintenanceItem.strategies || []
+        if (strategies.length > 0) {
+          const configItemId = isEdit ? editingMaintenanceId : data.data.id
+          for (const s of strategies) {
+            await fetch("/api/offline/strategies", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+              body: JSON.stringify({ configItemId, ...s })
+            })
+          }
+        }
+
+        setMaintenanceDialogOpen(false)
+        setEditingMaintenanceItem({})
+        setEditingMaintenanceId(null)
+        fetchPartDetails(selectedPartId)
+      } else alert(data.error)
+    } catch (error) { console.error("保存运维信息失败:", error) }
+  }
+
+  // 运维信息 - 删除
+  const handleDeleteMaintenanceItem = async (id: number) => {
+    if (!confirm("确定要删除该项目吗？")) return
+    try {
+      const token = localStorage.getItem("token")
+      await fetch(`/api/offline/config-items/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } })
+      if (selectedPartId) fetchPartDetails(selectedPartId)
+    } catch (error) { console.error("删除运维信息失败:", error) }
+  }
+
+  // 打开备件新增/编辑
+  const openSpareAdd = () => {
+    setEditingSpareId(null)
+    setEditingSparePart({})
+    setSpareDialogOpen(true)
+  }
+
+  const openSpareEdit = (sp: SparePart) => {
+    setEditingSpareId(sp.id)
+    setEditingSparePart({ ...sp })
+    setSpareDialogOpen(true)
+  }
+
+  // 备件信息 - 保存
+  const handleSaveSparePart = async () => {
+    if (!selectedPartId || !editingSparePart.itemName) return
+    try {
+      const token = localStorage.getItem("token")
+      const isEdit = editingSpareId !== null
+      const url = isEdit ? `/api/offline/spare-parts/${editingSpareId}` : "/api/offline/spare-parts"
+      const method = isEdit ? "PUT" : "POST"
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ ...editingSparePart, partId: selectedPartId })
+      })
+      const data = await res.json()
+      if (data.success) {
+        setSpareDialogOpen(false)
+        setEditingSparePart({})
+        setEditingSpareId(null)
+        fetchPartDetails(selectedPartId)
+      } else alert(data.error)
+    } catch (error) { console.error("保存备件信息失败:", error) }
+  }
+
+  // 备件信息 - 删除
+  const handleDeleteSparePart = async (id: number) => {
+    if (!confirm("确定要删除该备件吗？")) return
+    try {
+      const token = localStorage.getItem("token")
+      await fetch(`/api/offline/spare-parts/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } })
+      if (selectedPartId) fetchPartDetails(selectedPartId)
+    } catch (error) { console.error("删除备件信息失败:", error) }
+  }
+
   // 创建新部件
   const handleCreatePart = async () => {
     if (!newPartName.trim()) return
@@ -147,103 +354,6 @@ export default function ConfigPage() {
         fetchParts()
       } else alert(data.error)
     } catch (error) { console.error("删除部件失败:", error) }
-  }
-
-  // 基本信息 - 保存
-  const handleSaveBasicItem = async () => {
-    if (!selectedPartId || !editingBasicItem.itemName) return
-    try {
-      const token = localStorage.getItem("token")
-      const res = await fetch("/api/offline/config-items", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ ...editingBasicItem, partId: selectedPartId, category: "basic" })
-      })
-      const data = await res.json()
-      if (data.success) {
-        setBasicDialogOpen(false)
-        setEditingBasicItem({})
-        fetchPartDetails(selectedPartId)
-      } else alert(data.error)
-    } catch (error) { console.error("保存基本信息失败:", error) }
-  }
-
-  // 基本信息 - 删除
-  const handleDeleteBasicItem = async (id: number) => {
-    if (!confirm("确定要删除该项目吗？")) return
-    try {
-      const token = localStorage.getItem("token")
-      await fetch(`/api/offline/config-items/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } })
-      if (selectedPartId) fetchPartDetails(selectedPartId)
-    } catch (error) { console.error("删除基本信息失败:", error) }
-  }
-
-  // 运维信息 - 保存
-  const handleSaveMaintenanceItem = async () => {
-    if (!selectedPartId || !editingMaintenanceItem.itemName) return
-    try {
-      const token = localStorage.getItem("token")
-      const res = await fetch("/api/offline/config-items", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ ...editingMaintenanceItem, partId: selectedPartId, category: "maintenance" })
-      })
-      const data = await res.json()
-      if (data.success) {
-        // 保存策略
-        if (editingMaintenanceItem.strategies?.length) {
-          for (const s of editingMaintenanceItem.strategies) {
-            await fetch("/api/offline/strategies", {
-              method: "POST",
-              headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-              body: JSON.stringify({ configItemId: data.data.id, ...s })
-            })
-          }
-        }
-        setMaintenanceDialogOpen(false)
-        setEditingMaintenanceItem({})
-        fetchPartDetails(selectedPartId)
-      } else alert(data.error)
-    } catch (error) { console.error("保存运维信息失败:", error) }
-  }
-
-  // 运维信息 - 删除
-  const handleDeleteMaintenanceItem = async (id: number) => {
-    if (!confirm("确定要删除该项目吗？")) return
-    try {
-      const token = localStorage.getItem("token")
-      await fetch(`/api/offline/config-items/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } })
-      if (selectedPartId) fetchPartDetails(selectedPartId)
-    } catch (error) { console.error("删除运维信息失败:", error) }
-  }
-
-  // 备件信息 - 保存
-  const handleSaveSparePart = async () => {
-    if (!selectedPartId || !editingSparePart.itemName) return
-    try {
-      const token = localStorage.getItem("token")
-      const res = await fetch("/api/offline/spare-parts", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ ...editingSparePart, partId: selectedPartId })
-      })
-      const data = await res.json()
-      if (data.success) {
-        setSpareDialogOpen(false)
-        setEditingSparePart({})
-        fetchPartDetails(selectedPartId)
-      } else alert(data.error)
-    } catch (error) { console.error("保存备件信息失败:", error) }
-  }
-
-  // 备件信息 - 删除
-  const handleDeleteSparePart = async (id: number) => {
-    if (!confirm("确定要删除该备件吗？")) return
-    try {
-      const token = localStorage.getItem("token")
-      await fetch(`/api/offline/spare-parts/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } })
-      if (selectedPartId) fetchPartDetails(selectedPartId)
-    } catch (error) { console.error("删除备件信息失败:", error) }
   }
 
   // 导入导出
@@ -316,12 +426,12 @@ export default function ConfigPage() {
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between">
                   <CardTitle>基本信息配置</CardTitle>
-                  <Button onClick={() => { setEditingBasicItem({}); setBasicDialogOpen(true) }}><Plus className="h-4 w-4 mr-2" />增加项目</Button>
+                  <Button onClick={openBasicAdd}><Plus className="h-4 w-4 mr-2" />增加项目</Button>
                 </CardHeader>
                 <CardContent>
                   <Table>
                     <TableHeader>
-                      <TableRow><TableHead>项目名称</TableHead><TableHead>数据类型</TableHead><TableHead>数据单位</TableHead><TableHead>初始值</TableHead><TableHead>备注</TableHead><TableHead className="w-24">操作</TableHead></TableRow>
+                      <TableRow><TableHead>项目名称</TableHead><TableHead>数据类型</TableHead><TableHead>数据单位</TableHead><TableHead>初始值</TableHead><TableHead>备注</TableHead><TableHead className="w-32">操作</TableHead></TableRow>
                     </TableHeader>
                     <TableBody>
                       {basicItems.map(item => (
@@ -331,7 +441,10 @@ export default function ConfigPage() {
                           <TableCell>{item.dataUnit}</TableCell>
                           <TableCell>{item.initialValue}</TableCell>
                           <TableCell>{item.remark}</TableCell>
-                          <TableCell><Button variant="ghost" size="sm" className="text-red-600" onClick={() => handleDeleteBasicItem(item.id)}><Trash2 className="h-4 w-4" /></Button></TableCell>
+                          <TableCell className="flex gap-1">
+                            <Button variant="ghost" size="sm" onClick={() => openBasicEdit(item)}><Pencil className="h-4 w-4" /></Button>
+                            <Button variant="ghost" size="sm" className="text-red-600" onClick={() => handleDeleteBasicItem(item.id)}><Trash2 className="h-4 w-4" /></Button>
+                          </TableCell>
                         </TableRow>
                       ))}
                       {basicItems.length === 0 && <TableRow><TableCell colSpan={6} className="text-center py-8">暂无数据</TableCell></TableRow>}
@@ -346,12 +459,12 @@ export default function ConfigPage() {
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between">
                   <CardTitle>运维信息配置</CardTitle>
-                  <Button onClick={() => { setEditingMaintenanceItem({ strategies: [] }); setMaintenanceDialogOpen(true) }}><Plus className="h-4 w-4 mr-2" />增加项目</Button>
+                  <Button onClick={openMaintenanceAdd}><Plus className="h-4 w-4 mr-2" />增加项目</Button>
                 </CardHeader>
                 <CardContent>
                   <Table>
                     <TableHeader>
-                      <TableRow><TableHead>项目名称</TableHead><TableHead>数据类型</TableHead><TableHead>数据单位</TableHead><TableHead>操作角色</TableHead><TableHead>初始值</TableHead><TableHead className="w-24">操作</TableHead></TableRow>
+                      <TableRow><TableHead>项目名称</TableHead><TableHead>数据类型</TableHead><TableHead>数据单位</TableHead><TableHead>操作角色</TableHead><TableHead>初始值</TableHead><TableHead className="w-32">操作</TableHead></TableRow>
                     </TableHeader>
                     <TableBody>
                       {maintenanceItems.map(item => (
@@ -361,7 +474,10 @@ export default function ConfigPage() {
                           <TableCell>{item.dataUnit}</TableCell>
                           <TableCell>{item.operationRole}</TableCell>
                           <TableCell>{item.initialValue}</TableCell>
-                          <TableCell><Button variant="ghost" size="sm" className="text-red-600" onClick={() => handleDeleteMaintenanceItem(item.id)}><Trash2 className="h-4 w-4" /></Button></TableCell>
+                          <TableCell className="flex gap-1">
+                            <Button variant="ghost" size="sm" onClick={() => openMaintenanceEdit(item)}><Pencil className="h-4 w-4" /></Button>
+                            <Button variant="ghost" size="sm" className="text-red-600" onClick={() => handleDeleteMaintenanceItem(item.id)}><Trash2 className="h-4 w-4" /></Button>
+                          </TableCell>
                         </TableRow>
                       ))}
                       {maintenanceItems.length === 0 && <TableRow><TableCell colSpan={6} className="text-center py-8">暂无数据</TableCell></TableRow>}
@@ -376,12 +492,12 @@ export default function ConfigPage() {
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between">
                   <CardTitle>备件信息配置</CardTitle>
-                  <Button onClick={() => { setEditingSparePart({}); setSpareDialogOpen(true) }}><Plus className="h-4 w-4 mr-2" />增加备件</Button>
+                  <Button onClick={openSpareAdd}><Plus className="h-4 w-4 mr-2" />增加备件</Button>
                 </CardHeader>
                 <CardContent>
                   <Table>
                     <TableHeader>
-                      <TableRow><TableHead>备件名称</TableHead><TableHead>型号</TableHead><TableHead>指标</TableHead><TableHead>品牌</TableHead><TableHead>数量</TableHead><TableHead>价格</TableHead><TableHead>周期(天)</TableHead><TableHead className="w-24">操作</TableHead></TableRow>
+                      <TableRow><TableHead>备件名称</TableHead><TableHead>型号</TableHead><TableHead>指标</TableHead><TableHead>品牌</TableHead><TableHead>数量</TableHead><TableHead>价格</TableHead><TableHead>周期(天)</TableHead><TableHead className="w-32">操作</TableHead></TableRow>
                     </TableHeader>
                     <TableBody>
                       {spareParts.map(sp => (
@@ -393,7 +509,10 @@ export default function ConfigPage() {
                           <TableCell>{sp.quantity}</TableCell>
                           <TableCell>{sp.price}</TableCell>
                           <TableCell>{sp.cycleDays}</TableCell>
-                          <TableCell><Button variant="ghost" size="sm" className="text-red-600" onClick={() => handleDeleteSparePart(sp.id)}><Trash2 className="h-4 w-4" /></Button></TableCell>
+                          <TableCell className="flex gap-1">
+                            <Button variant="ghost" size="sm" onClick={() => openSpareEdit(sp)}><Pencil className="h-4 w-4" /></Button>
+                            <Button variant="ghost" size="sm" className="text-red-600" onClick={() => handleDeleteSparePart(sp.id)}><Trash2 className="h-4 w-4" /></Button>
+                          </TableCell>
                         </TableRow>
                       ))}
                       {spareParts.length === 0 && <TableRow><TableCell colSpan={8} className="text-center py-8">暂无数据</TableCell></TableRow>}
@@ -421,9 +540,9 @@ export default function ConfigPage() {
       </div>
 
       {/* 基本信息新增/编辑弹窗 */}
-      <Dialog open={basicDialogOpen} onOpenChange={setBasicDialogOpen}>
+      <Dialog open={basicDialogOpen} onOpenChange={(open) => { setBasicDialogOpen(open); if (!open) { setEditingBasicId(null); setEditingBasicItem({}) } }}>
         <DialogContent className="sm:max-w-md">
-          <DialogHeader><DialogTitle>基本信息</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{editingBasicId ? "编辑基本信息" : "新增基本信息"}</DialogTitle></DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-2"><Label>项目名称</Label><Input value={editingBasicItem.itemName || ""} onChange={(e) => setEditingBasicItem(prev => ({ ...prev, itemName: e.target.value }))} /></div>
             <div className="space-y-2"><Label>数据类型</Label>
@@ -433,18 +552,29 @@ export default function ConfigPage() {
               </Select>
             </div>
             <div className="space-y-2"><Label>数据单位</Label><Input value={editingBasicItem.dataUnit || ""} onChange={(e) => setEditingBasicItem(prev => ({ ...prev, dataUnit: e.target.value }))} /></div>
-            <div className="space-y-2"><Label>初始值</Label><Input value={editingBasicItem.initialValue || ""} onChange={(e) => setEditingBasicItem(prev => ({ ...prev, initialValue: e.target.value }))} /></div>
+            <div className="space-y-2"><Label>初始值</Label>
+              {editingBasicItem.dataType === '数字量' ? (
+                <Input type="number" step="any" value={editingBasicItem.initialValue || ""} onChange={(e) => setEditingBasicItem(prev => ({ ...prev, initialValue: e.target.value }))} placeholder="请输入数值" />
+              ) : editingBasicItem.dataType === '布尔量' ? (
+                <div className="flex items-center gap-2 pt-2">
+                  <Switch checked={editingBasicItem.initialValue === 'true'} onCheckedChange={(v) => setEditingBasicItem(prev => ({ ...prev, initialValue: v ? 'true' : 'false' }))} />
+                  <span className="text-sm">{editingBasicItem.initialValue === 'true' ? '开启' : '关闭'}</span>
+                </div>
+              ) : (
+                <Input value={editingBasicItem.initialValue || ""} onChange={(e) => setEditingBasicItem(prev => ({ ...prev, initialValue: e.target.value }))} placeholder="请输入文本" />
+              )}
+            </div>
             <div className="space-y-2"><Label>备注</Label><Input value={editingBasicItem.remark || ""} onChange={(e) => setEditingBasicItem(prev => ({ ...prev, remark: e.target.value }))} /></div>
           </div>
-          <DialogFooter><Button variant="outline" onClick={() => setBasicDialogOpen(false)}>取消</Button><Button onClick={handleSaveBasicItem}>保存</Button></DialogFooter>
+          <DialogFooter><Button variant="outline" onClick={() => { setBasicDialogOpen(false); setEditingBasicId(null); setEditingBasicItem({}) }}>取消</Button><Button onClick={handleSaveBasicItem}>保存</Button></DialogFooter>
         </DialogContent>
       </Dialog>
 
       {/* 运维信息新增/编辑弹窗 */}
-      <Dialog open={maintenanceDialogOpen} onOpenChange={setMaintenanceDialogOpen}>
+      <Dialog open={maintenanceDialogOpen} onOpenChange={(open) => { setMaintenanceDialogOpen(open); if (!open) { setEditingMaintenanceId(null); setEditingMaintenanceItem({}) } }}>
         <DialogContent className="sm:max-w-lg">
-          <DialogHeader><DialogTitle>运维信息</DialogTitle></DialogHeader>
-          <div className="space-y-4 py-4">
+          <DialogHeader><DialogTitle>{editingMaintenanceId ? "编辑运维信息" : "新增运维信息"}</DialogTitle></DialogHeader>
+          <div className="space-y-4 py-4 max-h-[60vh] overflow-y-auto">
             <div className="space-y-2"><Label>项目名称</Label><Input value={editingMaintenanceItem.itemName || ""} onChange={(e) => setEditingMaintenanceItem(prev => ({ ...prev, itemName: e.target.value }))} /></div>
             <div className="space-y-2"><Label>数据类型</Label>
               <Select value={editingMaintenanceItem.dataType || ""} onValueChange={(v) => setEditingMaintenanceItem(prev => ({ ...prev, dataType: v }))}>
@@ -459,51 +589,87 @@ export default function ConfigPage() {
                 <SelectContent><SelectItem value="操作者">操作者</SelectItem><SelectItem value="维护者">维护者</SelectItem><SelectItem value="检测者">检测者</SelectItem><SelectItem value="管理者">管理者</SelectItem></SelectContent>
               </Select>
             </div>
-            <div className="space-y-2"><Label>初始值</Label><Input value={editingMaintenanceItem.initialValue || ""} onChange={(e) => setEditingMaintenanceItem(prev => ({ ...prev, initialValue: e.target.value }))} /></div>
+            <div className="space-y-2"><Label>初始值</Label>
+              {editingMaintenanceItem.dataType === '数字量' ? (
+                <Input type="number" step="any" value={editingMaintenanceItem.initialValue || ""} onChange={(e) => setEditingMaintenanceItem(prev => ({ ...prev, initialValue: e.target.value }))} placeholder="请输入数值" />
+              ) : editingMaintenanceItem.dataType === '布尔量' ? (
+                <div className="flex items-center gap-2 pt-2">
+                  <Switch checked={editingMaintenanceItem.initialValue === 'true'} onCheckedChange={(v) => setEditingMaintenanceItem(prev => ({ ...prev, initialValue: v ? 'true' : 'false' }))} />
+                  <span className="text-sm">{editingMaintenanceItem.initialValue === 'true' ? '开启' : '关闭'}</span>
+                </div>
+              ) : (
+                <Input value={editingMaintenanceItem.initialValue || ""} onChange={(e) => setEditingMaintenanceItem(prev => ({ ...prev, initialValue: e.target.value }))} placeholder="请输入" />
+              )}
+            </div>
+
+            {/* 数字量 - 多区间阈值策略 */}
             {editingMaintenanceItem.dataType === '数字量' && (
-              <div className="space-y-2"><Label>运维策略配置</Label>
-                <p className="text-sm text-muted-foreground">设置阈值区间：当检测值 ≤ 阈值时，按对应频次推送</p>
-                <Input type="number" placeholder="阈值" className="mb-2" onChange={(e) => setEditingMaintenanceItem(prev => ({
-                  ...prev, strategies: [{ ...prev.strategies?.[0], threshold: parseFloat(e.target.value) }]
-                }))} />
-                <Input type="number" placeholder="检查频次(天)" onChange={(e) => setEditingMaintenanceItem(prev => ({
-                  ...prev, strategies: [{ ...prev.strategies?.[0], frequencyDays: parseInt(e.target.value), strategyType: 'threshold' }]
-                }))} />
+              <div className="space-y-2 border-t pt-4 mt-4">
+                <div className="flex items-center justify-between">
+                  <Label>运维策略配置（阈值区间）</Label>
+                  <Button variant="outline" size="sm" onClick={addThresholdRange}><Plus className="h-4 w-4 mr-1" />增加区间</Button>
+                </div>
+                <p className="text-sm text-muted-foreground">设置多个阈值区间：当检测值 ≤ 阈值时，按对应频次推送</p>
+                {(editingMaintenanceItem.strategies || []).map((s, index) => (
+                  <div key={index} className="flex items-center gap-2 p-2 bg-muted/30 rounded">
+                    <span className="text-sm w-16">阈值 ≤</span>
+                    <Input type="number" step="any" className="w-28" value={s.threshold ?? 0} onChange={(e) => updateThresholdRange(index, 'threshold', parseFloat(e.target.value))} />
+                    <span className="text-sm w-20">检查频次</span>
+                    <Input type="number" className="w-24" value={s.frequencyDays ?? 0} onChange={(e) => updateThresholdRange(index, 'frequencyDays', parseInt(e.target.value))} />
+                    <span className="text-sm">天</span>
+                    {index > 0 && (
+                      <Button variant="ghost" size="sm" className="text-red-600 ml-auto" onClick={() => removeThresholdRange(index)}>
+                        <X className="h-4 w-4" />
+                      </Button>
+                    )}
+                  </div>
+                ))}
+                {(!editingMaintenanceItem.strategies || editingMaintenanceItem.strategies.length === 0) && (
+                  <p className="text-sm text-muted-foreground text-center py-2">点击"增加区间"添加阈值策略</p>
+                )}
               </div>
             )}
+
+            {/* 布尔量策略 */}
             {editingMaintenanceItem.dataType === '布尔量' && (
-              <div className="space-y-2"><Label>布尔量策略配置</Label>
+              <div className="space-y-2 border-t pt-4 mt-4">
+                <Label>布尔量策略配置</Label>
                 <div className="grid grid-cols-2 gap-4">
-                  <div><Label className="text-sm">true时频次(天)</Label><Input type="number" onChange={(e) => setEditingMaintenanceItem(prev => ({
-                    ...prev, strategies: [{ ...prev.strategies?.[0], trueFrequencyDays: parseInt(e.target.value), strategyType: 'boolean' }]
-                  }))} /></div>
-                  <div><Label className="text-sm">false时频次(天)</Label><Input type="number" onChange={(e) => setEditingMaintenanceItem(prev => ({
-                    ...prev, strategies: [{ ...prev.strategies?.[0], falseFrequencyDays: parseInt(e.target.value), strategyType: 'boolean' }]
-                  }))} /></div>
+                  <div><Label className="text-sm">开启(true)时频次</Label>
+                    <Input type="number" className="mt-1" value={editingMaintenanceItem.strategies?.[0]?.trueFrequencyDays ?? 0} onChange={(e) => setEditingMaintenanceItem(prev => ({
+                      ...prev, strategies: [{ ...prev.strategies?.[0], trueFrequencyDays: parseInt(e.target.value), strategyType: 'boolean' }]
+                    }))} />
+                  </div>
+                  <div><Label className="text-sm">关闭(false)时频次</Label>
+                    <Input type="number" className="mt-1" value={editingMaintenanceItem.strategies?.[0]?.falseFrequencyDays ?? 0} onChange={(e) => setEditingMaintenanceItem(prev => ({
+                      ...prev, strategies: [{ ...prev.strategies?.[0], falseFrequencyDays: parseInt(e.target.value), strategyType: 'boolean' }]
+                    }))} />
+                  </div>
                 </div>
+                <p className="text-xs text-muted-foreground">频次为0表示不限制，需要手动触发</p>
               </div>
             )}
           </div>
-          <DialogFooter><Button variant="outline" onClick={() => setMaintenanceDialogOpen(false)}>取消</Button><Button onClick={handleSaveMaintenanceItem}>保存</Button></DialogFooter>
+          <DialogFooter><Button variant="outline" onClick={() => { setMaintenanceDialogOpen(false); setEditingMaintenanceId(null); setEditingMaintenanceItem({}) }}>取消</Button><Button onClick={handleSaveMaintenanceItem}>保存</Button></DialogFooter>
         </DialogContent>
       </Dialog>
 
       {/* 备件信息新增/编辑弹窗 */}
-      <Dialog open={spareDialogOpen} onOpenChange={setSpareDialogOpen}>
+      <Dialog open={spareDialogOpen} onOpenChange={(open) => { setSpareDialogOpen(open); if (!open) { setEditingSpareId(null); setEditingSparePart({}) } }}>
         <DialogContent className="sm:max-w-md">
-          <DialogHeader><DialogTitle>备件信息</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{editingSpareId ? "编辑备件信息" : "新增备件信息"}</DialogTitle></DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-2"><Label>备件名称</Label><Input value={editingSparePart.itemName || ""} onChange={(e) => setEditingSparePart(prev => ({ ...prev, itemName: e.target.value }))} /></div>
             <div className="space-y-2"><Label>型号</Label><Input value={editingSparePart.model || ""} onChange={(e) => setEditingSparePart(prev => ({ ...prev, model: e.target.value }))} /></div>
             <div className="space-y-2"><Label>指标</Label><Input value={editingSparePart.spec || ""} onChange={(e) => setEditingSparePart(prev => ({ ...prev, spec: e.target.value }))} /></div>
             <div className="space-y-2"><Label>品牌</Label><Input value={editingSparePart.brand || ""} onChange={(e) => setEditingSparePart(prev => ({ ...prev, brand: e.target.value }))} /></div>
             <div className="grid grid-cols-3 gap-4">
-              <div className="space-y-2"><Label>数量</Label><Input type="number" value={editingSparePart.quantity || 0} onChange={(e) => setEditingSparePart(prev => ({ ...prev, quantity: parseInt(e.target.value) }))} /></div>
-              <div className="space-y-2"><Label>价格</Label><Input type="number" value={editingSparePart.price || 0} onChange={(e) => setEditingSparePart(prev => ({ ...prev, price: parseFloat(e.target.value) }))} /></div>
-              <div className="space-y-2"><Label>周期(天)</Label><Input type="number" value={editingSparePart.cycleDays || 0} onChange={(e) => setEditingSparePart(prev => ({ ...prev, cycleDays: parseInt(e.target.value) }))} /></div>
+              <div className="space-y-2"><Label>数量</Label><Input type="number" value={editingSparePart.quantity ?? 0} onChange={(e) => setEditingSparePart(prev => ({ ...prev, quantity: parseInt(e.target.value) }))} /></div>
+              <div className="space-y-2"><Label>价格</Label><Input type="number" step="any" value={editingSparePart.price ?? 0} onChange={(e) => setEditingSparePart(prev => ({ ...prev, price: parseFloat(e.target.value) }))} /></div>
+              <div className="space-y-2"><Label>周期(天)</Label><Input type="number" value={editingSparePart.cycleDays ?? 0} onChange={(e) => setEditingSparePart(prev => ({ ...prev, cycleDays: parseInt(e.target.value) }))} /></div>
             </div>
           </div>
-          <DialogFooter><Button variant="outline" onClick={() => setSpareDialogOpen(false)}>取消</Button><Button onClick={handleSaveSparePart}>保存</Button></DialogFooter>
+          <DialogFooter><Button variant="outline" onClick={() => { setSpareDialogOpen(false); setEditingSpareId(null); setEditingSparePart({}) }}>取消</Button><Button onClick={handleSaveSparePart}>保存</Button></DialogFooter>
         </DialogContent>
       </Dialog>
     </MainLayout>

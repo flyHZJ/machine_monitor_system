@@ -1,0 +1,165 @@
+- generic [active] [ref=e1]:
+  - button "Open Next.js Dev Tools" [ref=e28] [cursor=pointer]:
+    - img [ref=e29]
+  - alert [ref=e34]
+  - generic [ref=e148]:
+    - banner [ref=e149]:
+      - generic [ref=e150]:
+        - generic [ref=e151]:
+          - img [ref=e152]
+          - generic [ref=e154]: 机床监控
+        - navigation [ref=e155]:
+          - button "🤖 智能运维" [ref=e156]:
+            - generic [ref=e157]: 🤖
+            - text: 智能运维
+          - button "⚙️ 系统管理" [ref=e158]:
+            - generic [ref=e159]: ⚙️
+            - text: 系统管理
+      - generic [ref=e160]:
+        - button "切换到暗色主题" [ref=e161]:
+          - img [ref=e162]
+        - generic [ref=e164]:
+          - generic [ref=e165]: W
+          - generic [ref=e166]:
+            - text: 技术部
+            - generic [ref=e167]: (管理者)
+        - button "退出" [ref=e168]:
+          - img [ref=e169]
+          - generic [ref=e172]: 退出
+    - generic [ref=e173]:
+      - complementary [ref=e174]:
+        - navigation [ref=e175]:
+          - button "👤 用户管理" [ref=e177]:
+            - generic [ref=e178]:
+              - generic [ref=e179]: 👤
+              - generic [ref=e180]: 用户管理
+          - button "🔐 角色权限" [ref=e182]:
+            - generic [ref=e183]:
+              - generic [ref=e184]: 🔐
+              - generic [ref=e185]: 角色权限
+          - button "⚙️ 系统设置" [ref=e187]:
+            - generic [ref=e188]:
+              - generic [ref=e189]: ⚙️
+              - generic [ref=e190]: 系统设置
+            - img [ref=e191]
+        - button "折叠侧边栏" [ref=e193]:
+          - img [ref=e194]
+      - main [ref=e195]:
+        - generic [ref=e196]:
+          - generic [ref=e197]:
+            - heading "用户管理" [level=1] [ref=e198]
+            - button "新增用户" [ref=e199]:
+              - img [ref=e200]
+              - text: 新增用户
+          - generic [ref=e203]:
+            - generic [ref=e204]:
+              - generic [ref=e205]: 用户名
+              - textbox "请输入用户名" [ref=e206]
+            - generic [ref=e207]:
+              - generic [ref=e208]: 角色
+              - combobox [ref=e209]:
+                - generic: 全部角色
+                - img [ref=e210]
+            - generic [ref=e212]:
+              - button "搜索" [ref=e213]:
+                - img [ref=e214]
+                - text: 搜索
+              - button "重置" [ref=e217]:
+                - img [ref=e218]
+                - text: 重置
+          - generic [ref=e222]:
+            - table [ref=e224]:
+              - rowgroup [ref=e225]:
+                - row "ID 用户名 角色 部门 操作" [ref=e226]:
+                  - columnheader "ID" [ref=e227]
+                  - columnheader "用户名" [ref=e228]
+                  - columnheader "角色" [ref=e229]
+                  - columnheader "部门" [ref=e230]
+                  - columnheader "操作" [ref=e231]
+              - rowgroup [ref=e232]:
+                - row "7 operator01 操作者 操作部 编辑 删除" [ref=e233]:
+                  - cell "7" [ref=e234]
+                  - cell "operator01" [ref=e235]
+                  - cell "操作者" [ref=e236]
+                  - cell "操作部" [ref=e237]
+                  - cell "编辑 删除" [ref=e238]:
+                    - generic [ref=e239]:
+                      - button "编辑" [ref=e240]:
+                        - img [ref=e241]
+                        - text: 编辑
+                      - button "删除" [ref=e244]:
+                        - img [ref=e245]
+                        - text: 删除
+                - row "6 inspector01 检测者 检测部 编辑 删除" [ref=e248]:
+                  - cell "6" [ref=e249]
+                  - cell "inspector01" [ref=e250]
+                  - cell "检测者" [ref=e251]
+                  - cell "检测部" [ref=e252]
+                  - cell "编辑 删除" [ref=e253]:
+                    - generic [ref=e254]:
+                      - button "编辑" [ref=e255]:
+                        - img [ref=e256]
+                        - text: 编辑
+                      - button "删除" [ref=e259]:
+                        - img [ref=e260]
+                        - text: 删除
+                - row "5 maintainer01 维护者 维护部 编辑 删除" [ref=e263]:
+                  - cell "5" [ref=e264]
+                  - cell "maintainer01" [ref=e265]
+                  - cell "维护者" [ref=e266]
+                  - cell "维护部" [ref=e267]
+                  - cell "编辑 删除" [ref=e268]:
+                    - generic [ref=e269]:
+                      - button "编辑" [ref=e270]:
+                        - img [ref=e271]
+                        - text: 编辑
+                      - button "删除" [ref=e274]:
+                        - img [ref=e275]
+                        - text: 删除
+                - row "4 wjc 管理者 技术部 编辑 删除" [ref=e278]:
+                  - cell "4" [ref=e279]
+                  - cell "wjc" [ref=e280]
+                  - cell "管理者" [ref=e281]
+                  - cell "技术部" [ref=e282]
+                  - cell "编辑 删除" [ref=e283]:
+                    - generic [ref=e284]:
+                      - button "编辑" [ref=e285]:
+                        - img [ref=e286]
+                        - text: 编辑
+                      - button "删除" [ref=e289]:
+                        - img [ref=e290]
+                        - text: 删除
+                - row "2 hzj 管理者 607 编辑 删除" [ref=e293]:
+                  - cell "2" [ref=e294]
+                  - cell "hzj" [ref=e295]
+                  - cell "管理者" [ref=e296]
+                  - cell "607" [ref=e297]
+                  - cell "编辑 删除" [ref=e298]:
+                    - generic [ref=e299]:
+                      - button "编辑" [ref=e300]:
+                        - img [ref=e301]
+                        - text: 编辑
+                      - button "删除" [ref=e304]:
+                        - img [ref=e305]
+                        - text: 删除
+                - row "1 ROOT 管理者 系统内置 编辑 删除" [ref=e308]:
+                  - cell "1" [ref=e309]
+                  - cell "ROOT" [ref=e310]
+                  - cell "管理者" [ref=e311]
+                  - cell "系统内置" [ref=e312]
+                  - cell "编辑 删除" [ref=e313]:
+                    - generic [ref=e314]:
+                      - button "编辑" [ref=e315]:
+                        - img [ref=e316]
+                        - text: 编辑
+                      - button "删除" [ref=e319]:
+                        - img [ref=e320]
+                        - text: 删除
+            - generic [ref=e323]:
+              - generic [ref=e324]: 共 6 条，第 1 / 1 页
+              - generic [ref=e325]:
+                - button [disabled]:
+                  - img
+                - button "1" [ref=e326]
+                - button [disabled]:
+                  - img

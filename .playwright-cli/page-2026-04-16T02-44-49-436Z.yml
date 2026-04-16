@@ -1,0 +1,99 @@
+- generic [active] [ref=e1]:
+  - button "Open Next.js Dev Tools" [ref=e29] [cursor=pointer]:
+    - img [ref=e30]
+  - alert [ref=e33]
+  - generic [ref=e34]:
+    - banner [ref=e35]:
+      - generic [ref=e36]:
+        - generic [ref=e37]:
+          - img [ref=e38]
+          - generic [ref=e40]: 机床监控
+        - navigation [ref=e41]:
+          - button "🤖 智能运维" [ref=e42]:
+            - generic [ref=e43]: 🤖
+            - text: 智能运维
+          - button "⚙️ 系统管理" [ref=e44]:
+            - generic [ref=e45]: ⚙️
+            - text: 系统管理
+      - generic [ref=e46]:
+        - button "切换到暗色主题" [ref=e47]:
+          - img [ref=e48]
+        - generic [ref=e50]:
+          - generic [ref=e51]: W
+          - generic [ref=e52]:
+            - text: 技术部
+            - generic [ref=e53]: (管理者)
+        - button "退出" [ref=e54]:
+          - img [ref=e55]
+          - generic [ref=e58]: 退出
+    - generic [ref=e59]:
+      - complementary [ref=e60]:
+        - navigation [ref=e61]:
+          - button "📋 运维全表" [ref=e63]:
+            - generic [ref=e64]:
+              - generic [ref=e65]: 📋
+              - generic [ref=e66]: 运维全表
+            - img [ref=e67]
+          - button "🔧 备品备件" [ref=e70]:
+            - generic [ref=e71]:
+              - generic [ref=e72]: 🔧
+              - generic [ref=e73]: 备品备件
+            - img [ref=e74]
+        - button "折叠侧边栏" [ref=e76]:
+          - img [ref=e77]
+      - main [ref=e78]:
+        - generic [ref=e79]:
+          - generic [ref=e80]:
+            - img [ref=e82]
+            - generic [ref=e84]:
+              - heading "欢迎回来，wjc" [level=1] [ref=e85]
+              - paragraph [ref=e86]: 您当前的角色是 管理者， 部门为 技术部
+          - generic [ref=e87]:
+            - generic [ref=e88]:
+              - generic [ref=e89]:
+                - img [ref=e91]
+                - generic [ref=e94]:
+                  - heading "用户信息" [level=3] [ref=e95]
+                  - paragraph [ref=e96]: 当前登录账号信息
+              - generic [ref=e97]:
+                - generic [ref=e98]:
+                  - generic [ref=e99]: 用户名
+                  - generic [ref=e100]: wjc
+                - generic [ref=e101]:
+                  - generic [ref=e102]: 用户ID
+                  - generic [ref=e103]: "4"
+            - generic [ref=e104]:
+              - generic [ref=e105]:
+                - img [ref=e107]
+                - generic [ref=e111]:
+                  - heading "部门信息" [level=3] [ref=e112]
+                  - paragraph [ref=e113]: 所属组织架构
+              - generic [ref=e114]:
+                - generic [ref=e115]:
+                  - generic [ref=e116]: 部门
+                  - generic [ref=e117]: 技术部
+                - generic [ref=e118]:
+                  - generic [ref=e119]: 角色
+                  - generic [ref=e120]: 管理者
+            - generic [ref=e121]:
+              - generic [ref=e122]:
+                - img [ref=e124]
+                - generic [ref=e126]:
+                  - heading "系统状态" [level=3] [ref=e127]
+                  - paragraph [ref=e128]: 当前系统运行状态
+              - generic [ref=e129]:
+                - generic [ref=e130]:
+                  - generic [ref=e131]: 系统状态
+                  - generic [ref=e132]: 正常运行
+                - generic [ref=e133]:
+                  - generic [ref=e134]: 登录时间
+                  - generic [ref=e135]: 10:44:47
+          - generic [ref=e136]:
+            - generic [ref=e137]:
+              - img [ref=e138]
+              - heading "使用提示" [level=3] [ref=e140]
+            - list [ref=e142]:
+              - listitem [ref=e143]: 点击顶部导航栏切换一级菜单
+              - listitem [ref=e144]: 左侧侧边栏显示二级和三级菜单，点击可展开/折叠
+              - listitem [ref=e145]: 点击菜单项可在右侧工作区显示对应内容
+              - listitem [ref=e146]: 使用右上角的主题切换按钮可在亮色/暗色模式间切换
