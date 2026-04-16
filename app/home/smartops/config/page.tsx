@@ -831,8 +831,8 @@ export default function ConfigPage() {
         <DialogContent className="sm:max-w-md">
           <DialogHeader><DialogTitle>{editingBasicId ? "编辑基本信息" : "新增基本信息"}</DialogTitle></DialogHeader>
           <div className="space-y-4 py-4">
-            <div className="space-y-2"><Label>项目名称</Label><Input value={editingBasicItem.itemName || ""} onChange={(e) => setEditingBasicItem(prev => ({ ...prev, itemName: e.target.value }))} /></div>
-            <div className="space-y-2"><Label>数据类型</Label>
+            <div className="space-y-2"><Label>项目名称（必填）</Label><Input value={editingBasicItem.itemName || ""} onChange={(e) => setEditingBasicItem(prev => ({ ...prev, itemName: e.target.value }))} /></div>
+            <div className="space-y-2"><Label>数据类型（必填）</Label>
               <Select value={editingBasicItem.dataType || ""} onValueChange={(v) => setEditingBasicItem(prev => ({ ...prev, dataType: v, dataUnit: '' }))}>
                 <SelectTrigger><SelectValue placeholder="选择数据类型" /></SelectTrigger>
                 <SelectContent><SelectItem value="数字量">数字量</SelectItem><SelectItem value="字符串">字符串</SelectItem><SelectItem value="布尔量">布尔量</SelectItem></SelectContent>
@@ -881,8 +881,8 @@ export default function ConfigPage() {
         <DialogContent className="sm:max-w-lg">
           <DialogHeader><DialogTitle>{editingMaintenanceId ? "编辑运维信息" : "新增运维信息"}</DialogTitle></DialogHeader>
           <div className="space-y-4 py-4 max-h-[60vh] overflow-y-auto">
-            <div className="space-y-2"><Label>项目名称</Label><Input value={editingMaintenanceItem.itemName || ""} onChange={(e) => setEditingMaintenanceItem(prev => ({ ...prev, itemName: e.target.value }))} /></div>
-            <div className="space-y-2"><Label>数据类型</Label>
+            <div className="space-y-2"><Label>项目名称（必填）</Label><Input value={editingMaintenanceItem.itemName || ""} onChange={(e) => setEditingMaintenanceItem(prev => ({ ...prev, itemName: e.target.value }))} /></div>
+            <div className="space-y-2"><Label>数据类型（必填）</Label>
               <Select value={editingMaintenanceItem.dataType || ""} onValueChange={(v) => setEditingMaintenanceItem(prev => ({ ...prev, dataType: v, dataUnit: '' }))}>
                 <SelectTrigger><SelectValue placeholder="选择数据类型" /></SelectTrigger>
                 <SelectContent><SelectItem value="数字量">数字量</SelectItem><SelectItem value="布尔量">布尔量</SelectItem></SelectContent>
@@ -908,7 +908,7 @@ export default function ConfigPage() {
                 <Input value="无单位（布尔量不支持单位）" disabled className="bg-muted" />
               )}
             </div>
-            <div className="space-y-2"><Label>操作角色</Label>
+            <div className="space-y-2"><Label>操作角色（必填）</Label>
               <Select value={editingMaintenanceItem.operationRole || ""} onValueChange={(v) => setEditingMaintenanceItem(prev => ({ ...prev, operationRole: v }))}>
                 <SelectTrigger><SelectValue placeholder="选择操作角色" /></SelectTrigger>
                 <SelectContent><SelectItem value="操作者">操作者</SelectItem><SelectItem value="维护者">维护者</SelectItem><SelectItem value="检测者">检测者</SelectItem><SelectItem value="管理者">管理者</SelectItem></SelectContent>
