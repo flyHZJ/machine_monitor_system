@@ -1,0 +1,171 @@
+"use client"
+import { useState, useEffect, useCallback } from "react"
+import { MainLayout } from "@/app/components/main-layout"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Switch } from "@/components/ui/switch"
+import { Label } from "@/components/ui/label"
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { ChevronDown, ChevronUp, FileText } from "lucide-react"
+import { usePermissionCheck } from "@/app/hooks/usePermission"
+
+interface PushItem {
+  configItemId: number
+  partId: number
+  partName: string
+  itemName: string
+  dataType: string
+  dataUnit: string
+  lastDays: number
+  lastResult: string
+}
+
+export default function InspectorPushPage() {
+  return <PushPageComponent role="检测者" title="检测者推送表单" />
+}
+
+function PushPageComponent({ role, title }: { role: string, title: string }) {
+  const { isChecking, hasPermission } = usePermissionCheck()
+  const [pushList, setPushList] = useState<PushItem[]>([])
+  const [loading, setLoading] = useState(false)
+  const [expandedId, setExpandedId] = useState<number | null>(null)
+  const [recordDialogOpen, setRecordDialogOpen] = useState(false)
+  const [currentItem, setCurrentItem] = useState<PushItem | null>(null)
+  const [recordValue, setRecordValue] = useState<string>("")
+  const [remark, setRemark] = useState("")
+
+  const fetchPushList = useCallback(async () => {
+    setLoading(true)
+    try {
+      const token = localStorage.getItem("token")
+      const res = await fetch(`/api/offline/push?role=${encodeURIComponent(role)}`, { headers: { Authorization: `Bearer ${token}` } })
+      const data = await res.json()
+      if (data.success) setPushList(data.data)
+    } catch (error) { console.error("获取推送列表失败:", error) }
+    finally { setLoading(false) }
+  }, [role])
+
+  useEffect(() => { fetchPushList() }, [fetchPushList])
+
+  const handleRecord = (item: PushItem) => {
+    setCurrentItem(item)
+    setRecordValue("")
+    setRemark("")
+    setRecordDialogOpen(true)
+  }
+
+  const handleSubmitRecord = async () => {
+    if (!currentItem || !recordValue) return
+    try {
+      const token = localStorage.getItem("token")
+      const meRes = await fetch("/api/auth/me", { headers: { Authorization: `Bearer ${token}` } })
+      const meData = await meRes.json()
+      if (!meData.success) { alert("获取用户信息失败"); return }
+
+      await fetch("/api/offline/records", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          partId: currentItem.partId,
+          itemId: currentItem.configItemId,
+          recordValue,
+          recordUserId: meData.data.id,
+          recordUserName: meData.data.userName,
+          recordDepartment: meData.data.department,
+          operationRole: role,
+          remark
+        })
+      })
+      setRecordDialogOpen(false)
+      fetchPushList()
+    } catch (error) { console.error("提交记录失败:", error) }
+  }
+
+  if (isChecking) return <div className="h-screen flex items-center justify-center"><div>检查权限中...</div></div>
+  if (!hasPermission) return <div className="h-screen flex items-center justify-center"><div>无权限访问</div></div>
+
+  return (
+    <MainLayout>
+      <div className="max-w-7xl mx-auto space-y-6">
+        <div className="flex items-center gap-3">
+          <div className="p-2 bg-primary/10 rounded-lg"><FileText className="h-6 w-6 text-primary" /></div>
+          <div><h1 className="text-2xl font-bold">{title}</h1><p className="text-sm text-muted-foreground">待填写的运维检测项</p></div>
+        </div>
+
+        <Card>
+          <CardHeader><CardTitle>推送列表</CardTitle></CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-12"></TableHead>
+                  <TableHead>部件名称</TableHead>
+                  <TableHead>项目名称</TableHead>
+                  <TableHead className="w-24">操作</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {loading ? (
+                  <TableRow><TableCell colSpan={4} className="text-center py-8">加载中...</TableCell></TableRow>
+                ) : pushList.length === 0 ? (
+                  <TableRow><TableCell colSpan={4} className="text-center py-8">暂无待填写项</TableCell></TableRow>
+                ) : (
+                  pushList.map(item => (
+                    <>
+                      <TableRow key={item.configItemId} className="hover:bg-muted/30">
+                        <TableCell>
+                          <Button variant="ghost" size="sm" onClick={() => setExpandedId(expandedId === item.configItemId ? null : item.configItemId)}>
+                            {expandedId === item.configItemId ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                          </Button>
+                        </TableCell>
+                        <TableCell className="font-medium">{item.partName}</TableCell>
+                        <TableCell>{item.itemName}</TableCell>
+                        <TableCell><Button size="sm" onClick={() => handleRecord(item)}>记录</Button></TableCell>
+                      </TableRow>
+                      {expandedId === item.configItemId && (
+                        <TableRow>
+                          <TableCell colSpan={4} className="bg-muted/30 p-4">
+                            <div className="grid grid-cols-2 gap-4 text-sm">
+                              <div>数据类型：{item.dataType}</div>
+                              <div>数据单位：{item.dataUnit}</div>
+                              <div>操作角色：{role}</div>
+                              <div>距上次记录：{item.lastDays === -1 ? "从未记录" : `${item.lastDays}天`}</div>
+                              <div>上次结果：{item.lastResult || "无"}</div>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      )}
+                    </>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* 记录弹窗 */}
+      <Dialog open={recordDialogOpen} onOpenChange={setRecordDialogOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader><DialogTitle>记录检测数据</DialogTitle></DialogHeader>
+          <div className="space-y-4 py-4">
+            {currentItem && (
+              <>
+                <div className="text-sm text-muted-foreground">{currentItem.partName} - {currentItem.itemName}</div>
+                {currentItem.dataType === '数字量' ? (
+                  <div className="space-y-2"><Label>记录值</Label><Input type="number" value={recordValue} onChange={(e) => setRecordValue(e.target.value)} placeholder="请输入数值" /></div>
+                ) : (
+                  <div className="flex items-center space-x-2"><Label>状态</Label><Switch checked={recordValue === 'true'} onCheckedChange={(v) => setRecordValue(v ? 'true' : 'false')} /></div>
+                )}
+                <div className="space-y-2"><Label>备注</Label><Input value={remark} onChange={(e) => setRemark(e.target.value)} placeholder="可选" /></div>
+              </>
+            )}
+          </div>
+          <DialogFooter><Button variant="outline" onClick={() => setRecordDialogOpen(false)}>取消</Button><Button onClick={handleSubmitRecord}>提交</Button></DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </MainLayout>
+  )
+}
