@@ -38,13 +38,17 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
     // 获取基本信息项目
     const basicItems = db.prepare('SELECT * FROM offline_config_items WHERE partId = ? AND category = ?').all(Number(id), 'basic')
-    // 获取运维信息项目
-    const maintenanceItems = db.prepare(`
-      SELECT ci.*, ms.strategyType, ms.threshold, ms.frequencyDays, ms.trueFrequencyDays, ms.falseFrequencyDays
-      FROM offline_config_items ci
-      LEFT JOIN offline_maintenance_strategy ms ON ci.id = ms.configItemId
-      WHERE ci.partId = ? AND ci.category = ?
-    `).all(Number(id), 'maintenance')
+    // 获取运维信息项目（先查所有配置项，再查关联的策略）
+    const maintenanceConfigItems = db.prepare('SELECT * FROM offline_config_items WHERE partId = ? AND category = ?').all(Number(id), 'maintenance') as any[]
+    const maintenanceStrategies = db.prepare(`
+      SELECT * FROM offline_maintenance_strategy
+      WHERE configItemId IN (SELECT id FROM offline_config_items WHERE partId = ? AND category = 'maintenance')
+    `).all(Number(id)) as any[]
+    // 将策略分组到对应的配置项
+    const maintenanceItems = maintenanceConfigItems.map(item => ({
+      ...item,
+      strategies: maintenanceStrategies.filter(s => s.configItemId === item.id)
+    }))
     // 获取备件信息
     const spareParts = db.prepare('SELECT * FROM offline_spare_parts WHERE partId = ?').all(Number(id))
 
