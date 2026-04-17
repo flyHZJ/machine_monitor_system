@@ -323,6 +323,7 @@ interface Part {
 
 interface ConfigItem {
   id: number
+  partId: number
   itemName: string
   dataType: string
   dataUnit: string
@@ -377,7 +378,7 @@ export default function ConfigPage() {
 
   // 新增/编辑数据
   const [editingBasicItem, setEditingBasicItem] = useState<Partial<ConfigItem>>({})
-  const [editingMaintenanceItem, setEditingMaintenanceItem] = useState<Partial<ConfigItem & { strategies: Strategy[] }>>({})
+  const [editingMaintenanceItem, setEditingMaintenanceItem] = useState<Partial<ConfigItem & { strategies: Strategy[], defaultFrequencyDays?: number }>>({})
   const [editingSparePart, setEditingSparePart] = useState<Partial<SparePart>>({})
 
   // 获取部件列表
@@ -529,7 +530,7 @@ export default function ConfigPage() {
   const addThresholdRange = () => {
     setEditingMaintenanceItem(prev => {
       const current = prev.strategies || []
-      const lastThreshold = current.length > 0 ? current[current.length - 1].threshold : 0
+      const lastThreshold = current.length > 0 ? (current[current.length - 1].threshold ?? 0) : 0
       const newThreshold = lastThreshold + 1
       return {
         ...prev,
@@ -551,7 +552,7 @@ export default function ConfigPage() {
   }
 
   // 更新阈值区间
-  const updateThresholdRange = (index: number, field: string, valueStr: string) => {
+  const updateThresholdRange = (index: number, field: 'threshold' | 'frequencyDays', valueStr: string) => {
     const parsed = field === 'threshold' ? parseFloat(valueStr) : parseInt(valueStr)
     // 如果输入为空或NaN，不更新
     if (valueStr !== '' && isNaN(parsed)) return
@@ -566,8 +567,8 @@ export default function ConfigPage() {
     const value = parseFloat(valueStr)
     if (isNaN(value)) return
     const strategies = editingMaintenanceItem.strategies || []
-    const prevThreshold = index > 0 ? strategies[index - 1]?.threshold : null
-    if (prevThreshold !== null && value <= prevThreshold) {
+    const prevThreshold = index > 0 ? strategies[index - 1]?.threshold : undefined
+    if (prevThreshold !== undefined && value <= prevThreshold) {
       // 无效值，恢复到比上一个阈值大1
       const newThreshold = prevThreshold + 1
       setEditingMaintenanceItem(prev => ({
@@ -588,7 +589,7 @@ export default function ConfigPage() {
       const strategies = editingMaintenanceItem.strategies || []
       if (strategies.length === 0) { alert("数字量必须至少配置一个阈值区间"); return }
       for (const s of strategies) {
-        if (s.frequencyDays < 0 || !Number.isInteger(s.frequencyDays)) {
+        if ((s.frequencyDays ?? 0) < 0 || !Number.isInteger(s.frequencyDays ?? 0)) {
           alert("下次间隔必须为非负整数"); return
         }
       }

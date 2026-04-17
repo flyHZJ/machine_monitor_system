@@ -46,7 +46,7 @@ export async function GET(request: NextRequest) {
     }
 
     // 获取当前用户角色
-    const userRole = auth.payload.role as string
+    const userRole = (auth.payload as any).role as string
 
     // 1. 查 menu_permissions 验证当前用户角色是否有权限访问该模块
     const db = getDb()
