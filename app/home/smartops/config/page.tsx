@@ -952,9 +952,11 @@ export default function ConfigPage() {
                           <TableCell>{findUnitLabel(item.dataType, item.dataUnit)}</TableCell>
                           <TableCell>{item.initialValue}</TableCell>
                           <TableCell>{item.remark}</TableCell>
-                          <TableCell className="flex gap-1 justify-center">
-                            <Button variant="ghost" size="sm" onClick={() => openBasicEdit(item)}><Pencil className="h-4 w-4" /></Button>
-                            <Button variant="ghost" size="sm" className="text-red-600" onClick={() => handleDeleteBasicItem(item.id)}><Trash2 className="h-4 w-4" /></Button>
+                          <TableCell>
+                            <div className="inline-flex gap-1">
+                              <Button variant="ghost" size="sm" onClick={() => openBasicEdit(item)}><Pencil className="h-4 w-4" /></Button>
+                              <Button variant="ghost" size="sm" className="text-red-600" onClick={() => handleDeleteBasicItem(item.id)}><Trash2 className="h-4 w-4" /></Button>
+                            </div>
                           </TableCell>
                         </TableRow>
                       ))}
@@ -985,13 +987,14 @@ export default function ConfigPage() {
                           <TableCell>{findUnitLabel(item.dataType, item.dataUnit)}</TableCell>
                           <TableCell>{item.operationRole}</TableCell>
                           <TableCell>{item.initialValue}</TableCell>
-                          <TableCell className="flex gap-1 justify-center">
-                            <Button variant="ghost" size="sm" onClick={() => openMaintenanceEdit(item)}><Pencil className="h-4 w-4" /></Button>
-                            <Button variant="ghost" size="sm" className="text-red-600" onClick={() => handleDeleteMaintenanceItem(item.id)}><Trash2 className="h-4 w-4" /></Button>
-                            {isRoot && (
-                              <Button variant="ghost" size="sm" title="测试：提前1天" onClick={() => handleResetRecordTime(item.id, item.partId)}><Bug className="h-4 w-4" /></Button>
-                            )}
-                            
+                          <TableCell>
+                            <div className="inline-flex gap-1">
+                              <Button variant="ghost" size="sm" onClick={() => openMaintenanceEdit(item)}><Pencil className="h-4 w-4" /></Button>
+                              <Button variant="ghost" size="sm" className="text-red-600" onClick={() => handleDeleteMaintenanceItem(item.id)}><Trash2 className="h-4 w-4" /></Button>
+                              {isRoot && (
+                                <Button variant="ghost" size="sm" title="测试：提前1天" onClick={() => handleResetRecordTime(item.id, item.partId)}><Bug className="h-4 w-4" /></Button>
+                              )}
+                            </div>
                           </TableCell>
                         </TableRow>
                       ))}
@@ -1024,9 +1027,11 @@ export default function ConfigPage() {
                           <TableCell>{sp.quantity}</TableCell>
                           <TableCell>{sp.price}</TableCell>
                           <TableCell>{sp.cycleDays}</TableCell>
-                          <TableCell className="flex gap-1 justify-center">
-                            <Button variant="ghost" size="sm" onClick={() => openSpareEdit(sp)}><Pencil className="h-4 w-4" /></Button>
-                            <Button variant="ghost" size="sm" className="text-red-600" onClick={() => handleDeleteSparePart(sp.id)}><Trash2 className="h-4 w-4" /></Button>
+                          <TableCell>
+                            <div className="inline-flex gap-1">
+                              <Button variant="ghost" size="sm" onClick={() => openSpareEdit(sp)}><Pencil className="h-4 w-4" /></Button>
+                              <Button variant="ghost" size="sm" className="text-red-600" onClick={() => handleDeleteSparePart(sp.id)}><Trash2 className="h-4 w-4" /></Button>
+                            </div>
                           </TableCell>
                         </TableRow>
                       ))}
