@@ -828,6 +828,9 @@ export default function ConfigPage() {
         const token = localStorage.getItem("token")
         if (!token) { alert("未登录"); return }
 
+        // 记录当前选中部件名称，导入后刷新该部件
+        const prevSelectedName = selectedPartName
+
         if (config.parts && Array.isArray(config.parts)) {
           // 全量格式：循环导入每个部件
           for (const partConfig of config.parts) {
@@ -840,7 +843,16 @@ export default function ConfigPage() {
           alert("无效的配置文件：既不是单部件格式也不是全量格式")
           return
         }
-        fetchParts()
+        await fetchParts()
+        // 重新选中同名部件并刷新详情
+        const partsRes = await fetch("/api/offline/parts", { headers: { Authorization: `Bearer ${token}` } })
+        const partsData = await partsRes.json()
+        const sameNamePart = (partsData.data || []).find((p: any) => p.partName === prevSelectedName)
+        if (sameNamePart) {
+          setSelectedPartId(sameNamePart.id)
+          await new Promise(resolve => setTimeout(resolve, 100))
+          fetchPartDetails(sameNamePart.id)
+        }
         alert("导入成功")
       } catch { alert("无效的JSON文件") }
     }
