@@ -21,6 +21,7 @@ interface ConfigItem {
   itemName: string
   dataType: string
   dataUnit: string
+  operationRole: string
 }
 
 interface CurrentUser {
@@ -39,6 +40,7 @@ export default function SearchFillPage() {
   const [selectedItemId, setSelectedItemId] = useState<number | null>(null)
   const [selectedItemName, setSelectedItemName] = useState<string>("")
   const [selectedItemType, setSelectedItemType] = useState<string>("")
+  const [selectedItemRole, setSelectedItemRole] = useState<string>("")
   const [recordValue, setRecordValue] = useState<string>("")
   const [remark, setRemark] = useState<string>("")
   const [submitting, setSubmitting] = useState(false)
@@ -99,6 +101,7 @@ export default function SearchFillPage() {
     setSelectedItemId(null)
     setSelectedItemName("")
     setSelectedItemType("")
+    setSelectedItemRole("")
   }, [selectedPartId, fetchMaintenanceItems, parts])
 
   const handleSelectItem = (itemId: number) => {
@@ -107,6 +110,7 @@ export default function SearchFillPage() {
       setSelectedItemId(itemId)
       setSelectedItemName(item.itemName)
       setSelectedItemType(item.dataType)
+      setSelectedItemRole(item.operationRole)
     }
   }
 
@@ -133,7 +137,7 @@ export default function SearchFillPage() {
           recordUserId: meData.data.id,
           recordUserName: meData.data.userName,
           recordDepartment: meData.data.department,
-          operationRole: meData.data.role,
+          operationRole: selectedItemRole,
           remark
         })
       })
@@ -145,6 +149,7 @@ export default function SearchFillPage() {
         setSelectedItemId(null)
         setSelectedItemName("")
         setSelectedItemType("")
+        setSelectedItemRole("")
       } else {
         alert(data.error || "提交失败")
       }

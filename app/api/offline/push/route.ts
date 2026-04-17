@@ -88,12 +88,12 @@ export async function GET(request: NextRequest) {
     const pushList = []
 
     for (const item of items) {
-      // 获取最新的记录
+      // 获取最新的记录（不限制 operationRole，任何人填的都算）
       const lastRecord = db.prepare(`
         SELECT recordValue, recordTime FROM offline_data_record
-        WHERE itemId = ? AND operationRole = ?
+        WHERE itemId = ?
         ORDER BY recordTime DESC LIMIT 1
-      `).get(item.id, operationRole) as { recordValue: string, recordTime: string } | undefined
+      `).get(item.id) as { recordValue: string, recordTime: string } | undefined
 
       // 获取策略
       const strategies = db.prepare(`
