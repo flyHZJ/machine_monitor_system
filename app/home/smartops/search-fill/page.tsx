@@ -111,6 +111,8 @@ export default function SearchFillPage() {
       setSelectedItemName(item.itemName)
       setSelectedItemType(item.dataType)
       setSelectedItemRole(item.operationRole)
+      // 布尔量默认设为'false'（关闭），其他类型清空
+      setRecordValue(item.dataType === '布尔量' ? 'false' : '')
     }
   }
 

@@ -105,7 +105,8 @@ function PushPageComponent({ moduleId, title }: { moduleId: string, title: strin
 
   const handleRecord = (item: PushItem) => {
     setCurrentItem(item)
-    setRecordValue("")
+    // 布尔量默认设为'false'（关闭），其他类型清空
+    setRecordValue(item.dataType === '布尔量' ? 'false' : '')
     setRemark("")
     setRecordDialogOpen(true)
   }
