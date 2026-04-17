@@ -736,21 +736,28 @@ export default function ConfigPage() {
   // 导入导出 - 通用：导入单个部件
   const importOnePart = async (config: any, token: string) => {
     if (!config.partName) return false
-    // 查找或创建部件
+    // 查找部件
     const partsRes = await fetch("/api/offline/parts", { headers: { Authorization: `Bearer ${token}` } })
     const partsData = await partsRes.json()
     const existingPart = (partsData.data || []).find((p: any) => p.partName === config.partName)
-    let targetPartId = existingPart?.id
-    if (!targetPartId) {
-      const createRes = await fetch("/api/offline/parts", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ partName: config.partName })
+    let targetPartId: number
+
+    if (existingPart) {
+      // 重名部件：先删除旧部件（cascade 删除关联的 items/strategies/spares/records）
+      await fetch(`/api/offline/parts/${existingPart.id}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` }
       })
-      const createData = await createRes.json()
-      if (!createData.success) { alert(`创建部件「${config.partName}」失败：${createData.error}`); return false }
-      targetPartId = createData.data.id
     }
+    // 创建新部件
+    const createRes = await fetch("/api/offline/parts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ partName: config.partName })
+    })
+    const createData = await createRes.json()
+    if (!createData.success) { alert(`创建部件「${config.partName}」失败：${createData.error}`); return false }
+    targetPartId = createData.data.id
     // 导入基本信息
     for (const item of (config.basicItems || [])) {
       await fetch("/api/offline/config-items", {
