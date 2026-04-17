@@ -892,8 +892,8 @@ export default function ConfigPage() {
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-bold">运维配置</h1>
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={handleGlobalImport}><Upload className="h-4 w-4 mr-2" />导入配置</Button>
-            <Button variant="outline" size="sm" onClick={handleGlobalExport} disabled={parts.length === 0}><Download className="h-4 w-4 mr-2" />导出全部</Button>
+            <Button variant="outline" size="sm" onClick={handleGlobalImport}><Download className="h-4 w-4 mr-2" />导入配置</Button>
+            <Button variant="outline" size="sm" onClick={handleGlobalExport} disabled={parts.length === 0}><Upload className="h-4 w-4 mr-2" />导出全部</Button>
           </div>
         </div>
 
@@ -911,7 +911,7 @@ export default function ConfigPage() {
           <Button size="sm" onClick={handleCreatePart}><Plus className="h-4 w-4 mr-1" />新增</Button>
           {selectedPartId && (
             <>
-              <Button variant="outline" size="sm" onClick={handlePartExport}><Download className="h-4 w-4 mr-1" />导出本部件</Button>
+              <Button variant="outline" size="sm" onClick={handlePartExport}><Upload className="h-4 w-4 mr-1" />导出本部件</Button>
               <Button variant="destructive" size="sm" onClick={handleDeletePart}><Trash2 className="h-4 w-4 mr-1" />移除</Button>
             </>
           )}
@@ -921,7 +921,7 @@ export default function ConfigPage() {
           <Card>
             <CardContent className="p-8 text-center text-muted-foreground flex flex-col items-center gap-4">
               <div>请选择或创建一个部件</div>
-              <Button variant="outline" onClick={handleGlobalImport}><Upload className="h-4 w-4 mr-2" />导入配置</Button>
+              <Button variant="outline" onClick={handleGlobalImport}><Download className="h-4 w-4 mr-2" />导入配置</Button>
             </CardContent>
           </Card>
         ) : (
@@ -952,7 +952,7 @@ export default function ConfigPage() {
                           <TableCell>{findUnitLabel(item.dataType, item.dataUnit)}</TableCell>
                           <TableCell>{item.initialValue}</TableCell>
                           <TableCell>{item.remark}</TableCell>
-                          <TableCell className="flex gap-1">
+                          <TableCell className="flex gap-1 justify-center">
                             <Button variant="ghost" size="sm" onClick={() => openBasicEdit(item)}><Pencil className="h-4 w-4" /></Button>
                             <Button variant="ghost" size="sm" className="text-red-600" onClick={() => handleDeleteBasicItem(item.id)}><Trash2 className="h-4 w-4" /></Button>
                           </TableCell>
@@ -985,7 +985,7 @@ export default function ConfigPage() {
                           <TableCell>{findUnitLabel(item.dataType, item.dataUnit)}</TableCell>
                           <TableCell>{item.operationRole}</TableCell>
                           <TableCell>{item.initialValue}</TableCell>
-                          <TableCell className="flex gap-1">
+                          <TableCell className="flex gap-1 justify-center">
                             <Button variant="ghost" size="sm" onClick={() => openMaintenanceEdit(item)}><Pencil className="h-4 w-4" /></Button>
                             <Button variant="ghost" size="sm" className="text-red-600" onClick={() => handleDeleteMaintenanceItem(item.id)}><Trash2 className="h-4 w-4" /></Button>
                             {isRoot && (
@@ -1023,7 +1023,7 @@ export default function ConfigPage() {
                           <TableCell>{sp.quantity}</TableCell>
                           <TableCell>{sp.price}</TableCell>
                           <TableCell>{sp.cycleDays}</TableCell>
-                          <TableCell className="flex gap-1">
+                          <TableCell className="flex gap-1 justify-center">
                             <Button variant="ghost" size="sm" onClick={() => openSpareEdit(sp)}><Pencil className="h-4 w-4" /></Button>
                             <Button variant="ghost" size="sm" className="text-red-600" onClick={() => handleDeleteSparePart(sp.id)}><Trash2 className="h-4 w-4" /></Button>
                           </TableCell>
