@@ -179,6 +179,39 @@ export async function POST(request: NextRequest) {
 
     const db = getDb()
 
+    // 获取所有模块的父子关系
+    const allModules = db.prepare('SELECT moduleId, parentId FROM menu_permissions').all() as Array<{ moduleId: string; parentId: string | null }>
+    const moduleParentMap = new Map<string, string | null>()
+    allModules.forEach(m => moduleParentMap.set(m.moduleId, m.parentId))
+
+    // 构建更新后的角色映射
+    const updateRoleMap = new Map<string, Set<string>>()
+    updates.forEach(u => {
+      updateRoleMap.set(u.moduleId, new Set(u.requiredRoles))
+    })
+
+    // 验证：如果子菜单允许某角色访问，父菜单也必须允许
+    for (const [moduleId, roles] of updateRoleMap) {
+      const parentId = moduleParentMap.get(moduleId)
+      if (parentId) {
+        const parentRoles = updateRoleMap.get(parentId)
+        if (parentRoles) {
+          for (const role of roles) {
+            if (!parentRoles.has(role)) {
+              // 找到父模块名称
+              const parentModule = allModules.find(m => m.moduleId === parentId)
+              const childModule = allModules.find(m => m.moduleId === moduleId)
+              return NextResponse.json({
+                success: false,
+                error: `权限配置错误：模块"${childModule?.moduleId}"允许角色"${role}"访问，但其父菜单"${parentModule?.moduleId}"未允许该角色`,
+                code: 'INVALID_PERMISSION_HIERARCHY'
+              }, { status: 400 })
+            }
+          }
+        }
+      }
+    }
+
     // 开启事务
     const updateStmt = db.prepare(
       'UPDATE menu_permissions SET requiredRoles = ?, updatedAt = CURRENT_TIMESTAMP WHERE moduleId = ?'

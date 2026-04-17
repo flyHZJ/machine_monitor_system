@@ -231,6 +231,16 @@ export async function DELETE(
       )
     }
 
+    // 不能删除最后一个管理员
+    const adminCount = db.prepare("SELECT COUNT(*) as count FROM user_info WHERE role = '管理者'").get() as { count: number }
+    const targetUser = db.prepare('SELECT role FROM user_info WHERE id = ?').get(userId) as { role: string } | undefined
+    if (targetUser && targetUser.role === '管理者' && adminCount.count <= 1) {
+      return NextResponse.json(
+        { success: false, error: '不能删除最后一个管理员', code: 'LAST_ADMIN' },
+        { status: 400 }
+      )
+    }
+
     // 执行删除
     db.prepare('DELETE FROM user_info WHERE id = ?').run(userId)
 

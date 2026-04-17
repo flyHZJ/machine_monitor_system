@@ -177,3 +177,71 @@ export function getAllUsers(): Omit<User, 'password'>[] {
   `)
   return stmt.all() as Omit<User, 'password'>[]
 }
+
+/**
+ * 登录尝试记录类型
+ */
+export interface LoginAttempt {
+  userName: string
+  attempts: number
+  lastAttempt: string
+  lockedUntil: string | null
+}
+
+/**
+ * 记录登录失败尝试
+ */
+export function recordLoginAttempt(userName: string): void {
+  const db = getDb()
+  const now = new Date().toISOString()
+  const existing = db.prepare('SELECT attempts FROM login_attempts WHERE userName = ?').get(userName) as { attempts: number } | undefined
+
+  if (existing) {
+    db.prepare(`
+      UPDATE login_attempts
+      SET attempts = attempts + 1, lastAttempt = ?
+      WHERE userName = ?
+    `).run(now, userName)
+  } else {
+    db.prepare(`
+      INSERT INTO login_attempts (userName, attempts, lastAttempt)
+      VALUES (?, 1, ?)
+    `).run(userName, now)
+  }
+}
+
+/**
+ * 清除登录尝试记录
+ */
+export function clearLoginAttempt(userName: string): void {
+  const db = getDb()
+  db.prepare('DELETE FROM login_attempts WHERE userName = ?').run(userName)
+}
+
+/**
+ * 检查是否被锁定
+ * @returns 锁定剩余时间（秒），0表示未锁定
+ */
+export function getLoginLockRemainingSeconds(userName: string): number {
+  const db = getDb()
+  const attempt = db.prepare('SELECT lockedUntil FROM login_attempts WHERE userName = ?').get(userName) as { lockedUntil: string | null } | undefined
+  if (!attempt || !attempt.lockedUntil) return 0
+
+  const lockUntil = new Date(attempt.lockedUntil).getTime()
+  const now = Date.now()
+  if (now >= lockUntil) {
+    // 锁已过期，清除记录
+    db.prepare('DELETE FROM login_attempts WHERE userName = ?').run(userName)
+    return 0
+  }
+  return Math.ceil((lockUntil - now) / 1000)
+}
+
+/**
+ * 锁定账户
+ */
+export function lockAccount(userName: string, minutes: number = 30): void {
+  const db = getDb()
+  const lockedUntil = new Date(Date.now() + minutes * 60 * 1000).toISOString()
+  db.prepare('UPDATE login_attempts SET lockedUntil = ? WHERE userName = ?').run(lockedUntil, userName)
+}

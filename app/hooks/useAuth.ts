@@ -53,7 +53,10 @@ export async function getCurrentUser(): Promise<User | null> {
     })
     const data = await response.json()
     if (!data.success) {
-      localStorage.removeItem('token')
+      // 清除无效的 token（401/Token无效等情况）
+      if (data.code === 'UNAUTHORIZED' || data.code === 'TOKEN_INVALID' || data.code === 'USER_NOT_FOUND') {
+        localStorage.removeItem('token')
+      }
       return null
     }
 

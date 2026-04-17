@@ -25,7 +25,7 @@ export function usePermissionCheck() {
   const router = useRouter()
   const pathname = usePathname()
   const [isChecking, setIsChecking] = useState(true)
-  const [hasPermission, setHasPermission] = useState(false)
+  const [hasPermission, setHasPermission] = useState<boolean | null>(null)
 
   useEffect(() => {
     const checkPermission = async () => {

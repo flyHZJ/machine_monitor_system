@@ -68,6 +68,22 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       }, { status: 400 })
     }
 
+    // 密码强度验证：至少6位，包含字母和数字
+    if (password.length < 6) {
+      return NextResponse.json({
+        success: false,
+        error: '密码长度至少6位',
+        code: 'WEAK_PASSWORD'
+      }, { status: 400 })
+    }
+    if (!/[a-zA-Z]/.test(password) || !/[0-9]/.test(password)) {
+      return NextResponse.json({
+        success: false,
+        error: '密码必须包含字母和数字',
+        code: 'WEAK_PASSWORD'
+      }, { status: 400 })
+    }
+
     const existingUser = findUserByName(userName)
     if (existingUser) {
       return NextResponse.json({
