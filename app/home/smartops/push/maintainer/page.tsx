@@ -173,7 +173,7 @@ function PushPageComponent({ moduleId, title }: { moduleId: string, title: strin
                         </TableCell>
                         <TableCell className="font-medium">{item.partName}</TableCell>
                         <TableCell>{item.itemName}</TableCell>
-                        <TableCell><Button size="sm" onClick={() => handleRecord(item)}>记录</Button></TableCell>
+                        <TableCell className="text-center"><Button size="sm" onClick={() => handleRecord(item)}>记录</Button></TableCell>
                       </TableRow>
                       {expandedId === item.configItemId && (
                         <TableRow>
