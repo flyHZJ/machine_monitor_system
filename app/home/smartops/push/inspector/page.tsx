@@ -11,6 +11,13 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { ChevronDown, ChevronUp, FileText, RefreshCw } from "lucide-react"
 import { usePermissionCheck } from "@/app/hooks/usePermission"
 
+// moduleId 到角色名称的映射（用于显示）
+const MODULE_TO_ROLE: Record<string, string> = {
+  'push-operator': '操作者',
+  'push-maintainer': '维护者',
+  'push-inspector': '检测者',
+}
+
 interface PushItem {
   configItemId: number
   partId: number
@@ -30,10 +37,10 @@ interface CurrentUser {
 }
 
 export default function InspectorPushPage() {
-  return <PushPageComponent role="检测者" title="检测者推送表单" />
+  return <PushPageComponent moduleId="push-inspector" title="检测者推送表单" />
 }
 
-function PushPageComponent({ role, title }: { role: string, title: string }) {
+function PushPageComponent({ moduleId, title }: { moduleId: string, title: string }) {
   const { isChecking, hasPermission } = usePermissionCheck()
   const [pushList, setPushList] = useState<PushItem[]>([])
   const [loading, setLoading] = useState(false)
@@ -45,16 +52,16 @@ function PushPageComponent({ role, title }: { role: string, title: string }) {
   const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null)
 
   const fetchPushList = useCallback(async () => {
-    if (!currentUser) return
     setLoading(true)
     try {
       const token = localStorage.getItem("token")
-      const res = await fetch(`/api/offline/push?role=${encodeURIComponent(currentUser.role)}`, { headers: { Authorization: `Bearer ${token}` } })
+      if (!token) return
+      const res = await fetch(`/api/offline/push?moduleId=${moduleId}`, { headers: { Authorization: `Bearer ${token}` } })
       const data = await res.json()
       if (data.success) setPushList(data.data)
     } catch (error) { console.error("获取推送列表失败:", error) }
     finally { setLoading(false) }
-  }, [currentUser])
+  }, [moduleId])
 
   useEffect(() => {
     const fetchCurrentUser = async () => {
@@ -78,22 +85,22 @@ function PushPageComponent({ role, title }: { role: string, title: string }) {
 
   useEffect(() => {
     const handleVisibilityChange = () => {
-      if (!document.hidden && currentUser) fetchPushList()
+      if (!document.hidden) fetchPushList()
     }
     document.addEventListener('visibilitychange', handleVisibilityChange)
     return () => document.removeEventListener('visibilitychange', handleVisibilityChange)
-  }, [currentUser, fetchPushList])
+  }, [fetchPushList])
 
-  // currentUser 变化时自动获取推送列表（首次加载 + 切换用户）
+  // 页面加载时自动获取推送列表
   useEffect(() => {
-    if (currentUser) fetchPushList()
-  }, [currentUser])
+    fetchPushList()
+  }, [fetchPushList])
 
   useEffect(() => {
-    const handleFocus = () => { if (currentUser) fetchPushList() }
+    const handleFocus = () => { fetchPushList() }
     window.addEventListener('focus', handleFocus)
     return () => window.removeEventListener('focus', handleFocus)
-  }, [currentUser, fetchPushList])
+  }, [fetchPushList])
 
   const handleRecord = (item: PushItem) => {
     setCurrentItem(item)
@@ -133,7 +140,7 @@ function PushPageComponent({ role, title }: { role: string, title: string }) {
       <div className="max-w-7xl mx-auto space-y-6">
         <div className="flex items-center gap-3">
           <div className="p-2 bg-primary/10 rounded-lg"><FileText className="h-6 w-6 text-primary" /></div>
-          <div className="flex-1"><h1 className="text-2xl font-bold">{currentUser ? `${currentUser.role}推送表单` : title}</h1><p className="text-sm text-muted-foreground">待填写的运维检测项 {currentUser ? `（${currentUser.userName}）` : ''}</p></div>
+          <div className="flex-1"><h1 className="text-2xl font-bold">{MODULE_TO_ROLE[moduleId] || title}</h1><p className="text-sm text-muted-foreground">待填写的运维检测项 {currentUser ? `（${currentUser.userName}）` : ''}</p></div>
           <Button variant="outline" size="sm" className="gap-1" onClick={fetchPushList} disabled={loading}><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />刷新</Button>
         </div>
 
@@ -173,7 +180,7 @@ function PushPageComponent({ role, title }: { role: string, title: string }) {
                             <div className="grid grid-cols-2 gap-4 text-sm">
                               <div>数据类型：{item.dataType}</div>
                               <div>数据单位：{item.dataUnit}</div>
-                              <div>操作角色：{currentUser?.role || role}</div>
+                              <div>操作角色：{MODULE_TO_ROLE[moduleId]}</div>
                               <div>距上次记录：{item.lastDays === -1 ? "从未记录" : `${item.lastDays}天`}</div>
                               <div>上次结果：{item.lastResult || "无"}</div>
                             </div>

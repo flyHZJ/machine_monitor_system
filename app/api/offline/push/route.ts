@@ -2,10 +2,22 @@
  * 运维推送列表 API
  * GET: 获取当前用户应该推送的运维检测项
  * 根据运维策略和上次记录时间计算是否应该推送
+ *
+ * 权限控制逻辑：
+ * - 通过 moduleId（如 push-operator）查 menu_permissions 表
+ * - 验证当前用户角色是否在 requiredRoles 中
+ * - 再根据 moduleId 映射到对应的 operationRole 来过滤配置项
  */
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyToken, extractTokenFromHeader } from '@/app/lib/auth'
 import { getDb } from '@/app/lib/db'
+
+// moduleId 到 operationRole 的映射
+const MODULE_TO_OPERATION_ROLE: Record<string, string> = {
+  'push-operator': '操作者',
+  'push-maintainer': '维护者',
+  'push-inspector': '检测者',
+}
 
 async function verifyRequest(request: NextRequest) {
   const authHeader = request.headers.get('authorization')
@@ -27,21 +39,51 @@ export async function GET(request: NextRequest) {
 
   try {
     const { searchParams } = new URL(request.url)
-    const role = searchParams.get('role')
+    const moduleId = searchParams.get('moduleId')
 
-    if (!role) {
-      return NextResponse.json({ success: false, error: '缺少role参数', code: 'MISSING_PARAMS' }, { status: 400 })
+    if (!moduleId) {
+      return NextResponse.json({ success: false, error: '缺少moduleId参数', code: 'MISSING_PARAMS' }, { status: 400 })
     }
 
-    const db = getDb()
+    // 获取当前用户角色
+    const userRole = auth.payload.role as string
 
-    // 获取该角色的所有运维检测项
+    // 1. 查 menu_permissions 验证当前用户角色是否有权限访问该模块
+    const db = getDb()
+    const menuPerm = db.prepare(`
+      SELECT requiredRoles FROM menu_permissions WHERE moduleId = ?
+    `).get(moduleId) as { requiredRoles: string } | undefined
+
+    if (!menuPerm) {
+      return NextResponse.json({ success: false, error: '模块不存在', code: 'MODULE_NOT_FOUND' }, { status: 404 })
+    }
+
+    // 解析 requiredRoles（JSON 数组字符串）
+    let allowedRoles: string[] = []
+    try {
+      allowedRoles = JSON.parse(menuPerm.requiredRoles)
+    } catch {
+      return NextResponse.json({ success: false, error: '权限配置解析失败', code: 'PERMISSION_PARSE_ERROR' }, { status: 500 })
+    }
+
+    // 检查当前用户角色是否在允许列表中
+    if (!allowedRoles.includes(userRole)) {
+      return NextResponse.json({ success: false, error: '您没有权限访问该模块', code: 'FORBIDDEN' }, { status: 403 })
+    }
+
+    // 2. 根据 moduleId 映射到对应的 operationRole
+    const operationRole = MODULE_TO_OPERATION_ROLE[moduleId]
+    if (!operationRole) {
+      return NextResponse.json({ success: false, error: '未知的推送类型', code: 'UNKNOWN_MODULE' }, { status: 400 })
+    }
+
+    // 3. 获取该 operationRole 对应的所有运维检测项
     const items = db.prepare(`
       SELECT ci.*, p.partName, p.id as partId
       FROM offline_config_items ci
       JOIN offline_parts p ON ci.partId = p.id
       WHERE ci.category = 'maintenance' AND ci.operationRole = ?
-    `).all(role) as any[]
+    `).all(operationRole) as any[]
 
     const pushList = []
 
@@ -51,7 +93,7 @@ export async function GET(request: NextRequest) {
         SELECT recordValue, recordTime FROM offline_data_record
         WHERE itemId = ? AND operationRole = ?
         ORDER BY recordTime DESC LIMIT 1
-      `).get(item.id, role) as { recordValue: string, recordTime: string } | undefined
+      `).get(item.id, operationRole) as { recordValue: string, recordTime: string } | undefined
 
       // 获取策略
       const strategies = db.prepare(`
