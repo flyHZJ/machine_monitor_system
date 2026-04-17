@@ -27,6 +27,7 @@ interface PushItem {
   dataUnit: string
   lastDays: number
   lastResult: string
+  lastRemark: string
 }
 
 interface CurrentUser {
@@ -183,6 +184,7 @@ function PushPageComponent({ moduleId, title }: { moduleId: string, title: strin
                               <div>操作角色：{MODULE_TO_ROLE[moduleId]}</div>
                               <div>距上次记录：{item.lastDays === -1 ? "从未记录" : `${item.lastDays}天`}</div>
                               <div>上次结果：{item.lastResult || "无"}</div>
+                              <div>备注：{item.lastRemark || "无"}</div>
                             </div>
                           </TableCell>
                         </TableRow>
