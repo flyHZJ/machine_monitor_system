@@ -139,7 +139,7 @@ export default function SearchFillPage() {
           recordUserId: meData.data.id,
           recordUserName: meData.data.userName,
           recordDepartment: meData.data.department,
-          operationRole: selectedItemRole,
+          operationRole: meData.data.role,
           remark
         })
       })
