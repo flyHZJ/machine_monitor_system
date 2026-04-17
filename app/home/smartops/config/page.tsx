@@ -733,19 +733,82 @@ export default function ConfigPage() {
     } catch (error) { console.error("删除备件信息失败:", error) }
   }
 
-  // 导入导出
-  const handleExport = () => {
-    const config = { partName: selectedPartName, basicItems, maintenanceItems, spareParts }
+  // 导入导出 - 通用：导入单个部件
+  const importOnePart = async (config: any, token: string) => {
+    if (!config.partName) return false
+    // 查找或创建部件
+    const partsRes = await fetch("/api/offline/parts", { headers: { Authorization: `Bearer ${token}` } })
+    const partsData = await partsRes.json()
+    const existingPart = (partsData.data || []).find((p: any) => p.partName === config.partName)
+    let targetPartId = existingPart?.id
+    if (!targetPartId) {
+      const createRes = await fetch("/api/offline/parts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ partName: config.partName })
+      })
+      const createData = await createRes.json()
+      if (!createData.success) { alert(`创建部件「${config.partName}」失败：${createData.error}`); return false }
+      targetPartId = createData.data.id
+    }
+    // 导入基本信息
+    for (const item of (config.basicItems || [])) {
+      await fetch("/api/offline/config-items", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ partId: targetPartId, itemName: item.itemName, dataType: item.dataType, dataUnit: item.dataUnit || null, initialValue: item.initialValue || null, remark: item.remark || null, category: "basic" })
+      })
+    }
+    // 导入运维信息（含策略）
+    for (const item of (config.maintenanceItems || [])) {
+      const res = await fetch("/api/offline/config-items", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ partId: targetPartId, itemName: item.itemName, dataType: item.dataType, dataUnit: item.dataUnit || null, initialValue: item.initialValue || null, remark: item.remark || null, category: "maintenance", operationRole: item.operationRole || null })
+      })
+      const data = await res.json()
+      if (data.success && data.data.id && item.strategies?.length) {
+        for (const s of item.strategies) {
+          await fetch("/api/offline/strategies", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ configItemId: data.data.id, strategyType: s.strategyType, threshold: s.threshold ?? null, frequencyDays: s.frequencyDays ?? null, defaultFrequencyDays: s.defaultFrequencyDays ?? null, trueFrequencyDays: s.trueFrequencyDays ?? null, falseFrequencyDays: s.falseFrequencyDays ?? null })
+          })
+        }
+      }
+    }
+    // 导入备件信息
+    for (const sp of (config.spareParts || [])) {
+      await fetch("/api/offline/spare-parts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ partId: targetPartId, itemName: sp.itemName, model: sp.model || null, spec: sp.spec || null, brand: sp.brand || null, quantity: sp.quantity ?? 0, price: sp.price ?? 0, cycleDays: sp.cycleDays ?? 0 })
+      })
+    }
+    return true
+  }
+
+  // 顶部 - 全局导出（所有部件）
+  const handleGlobalExport = async () => {
+    const token = localStorage.getItem("token")
+    if (!token) { alert("未登录"); return }
+    const allPartsData = await Promise.all(parts.map(async (p) => {
+      const res = await fetch(`/api/offline/parts/${p.id}`, { headers: { Authorization: `Bearer ${token}` } })
+      const d = await res.json()
+      return d.data
+    }))
+    const config = { parts: allPartsData }
     const json = JSON.stringify(config, null, 2)
     const blob = new Blob([json], { type: "application/json" })
     const url = URL.createObjectURL(blob)
     const a = document.createElement("a")
     a.href = url
-    a.download = `${selectedPartName || 'config'}-config.json`
+    a.download = `all-parts-config.json`
     a.click()
   }
 
-  const handleImport = () => {
+  // 顶部 - 全局导入（支持单个部件或所有部件）
+  const handleGlobalImport = () => {
     const input = document.createElement("input")
     input.type = "file"
     input.accept = ".json"
@@ -755,103 +818,39 @@ export default function ConfigPage() {
       const text = await file.text()
       try {
         const config = JSON.parse(text)
-        if (!config.partName) {
-          alert("无效的配置文件：缺少部件名称")
-          return
-        }
         const token = localStorage.getItem("token")
         if (!token) { alert("未登录"); return }
 
-        // 1. 创建或查找部件
-        let targetPartId = selectedPartId
-        if (!targetPartId || selectedPartName !== config.partName) {
-          // 检查部件是否已存在
-          const partsRes = await fetch("/api/offline/parts", { headers: { Authorization: `Bearer ${token}` } })
-          const partsData = await partsRes.json()
-          const existingPart = (partsData.data || []).find((p: any) => p.partName === config.partName)
-          if (existingPart) {
-            targetPartId = existingPart.id
-          } else {
-            // 创建新部件
-            const createRes = await fetch("/api/offline/parts", {
-              method: "POST",
-              headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-              body: JSON.stringify({ partName: config.partName })
-            })
-            const createData = await createRes.json()
-            if (!createData.success) { alert(`创建部件失败：${createData.error}`); return }
-            targetPartId = createData.data.id
+        if (config.parts && Array.isArray(config.parts)) {
+          // 全量格式：循环导入每个部件
+          for (const partConfig of config.parts) {
+            await importOnePart(partConfig, token)
           }
+        } else if (config.partName) {
+          // 单部件格式
+          await importOnePart(config, token)
+        } else {
+          alert("无效的配置文件：既不是单部件格式也不是全量格式")
+          return
         }
-
-        // 切换到该部件
-        setSelectedPartId(targetPartId)
-        await new Promise(resolve => setTimeout(resolve, 300))
-
-        // 2. 导入基本信息
-        for (const item of (config.basicItems || [])) {
-          await fetch("/api/offline/config-items", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-            body: JSON.stringify({
-              partId: targetPartId, itemName: item.itemName, dataType: item.dataType,
-              dataUnit: item.dataUnit || null, initialValue: item.initialValue || null,
-              remark: item.remark || null, category: "basic"
-            })
-          })
-        }
-
-        // 3. 导入运维信息（含策略）
-        for (const item of (config.maintenanceItems || [])) {
-          const res = await fetch("/api/offline/config-items", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-            body: JSON.stringify({
-              partId: targetPartId, itemName: item.itemName, dataType: item.dataType,
-              dataUnit: item.dataUnit || null, initialValue: item.initialValue || null,
-              remark: item.remark || null, category: "maintenance", operationRole: item.operationRole || null
-            })
-          })
-          const data = await res.json()
-          if (data.success && data.data.id && item.strategies?.length) {
-            for (const s of item.strategies) {
-              await fetch("/api/offline/strategies", {
-                method: "POST",
-                headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-                body: JSON.stringify({
-                  configItemId: data.data.id,
-                  strategyType: s.strategyType,
-                  threshold: s.threshold ?? null,
-                  frequencyDays: s.frequencyDays ?? null,
-                  defaultFrequencyDays: s.defaultFrequencyDays ?? null,
-                  trueFrequencyDays: s.trueFrequencyDays ?? null,
-                  falseFrequencyDays: s.falseFrequencyDays ?? null
-                })
-              })
-            }
-          }
-        }
-
-        // 4. 导入备件信息
-        for (const sp of (config.spareParts || [])) {
-          await fetch("/api/offline/spare-parts", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-            body: JSON.stringify({
-              partId: targetPartId, itemName: sp.itemName, model: sp.model || null,
-              spec: sp.spec || null, brand: sp.brand || null,
-              quantity: sp.quantity ?? 0, price: sp.price ?? 0, cycleDays: sp.cycleDays ?? 0
-            })
-          })
-        }
-
-        // 5. 刷新详情
-        if (targetPartId) fetchPartDetails(targetPartId)
         fetchParts()
         alert("导入成功")
       } catch { alert("无效的JSON文件") }
     }
     input.click()
+  }
+
+  // 部件级别 - 导出当前选中部件
+  const handlePartExport = () => {
+    if (!selectedPartId) return
+    const config = { partName: selectedPartName, basicItems, maintenanceItems, spareParts }
+    const json = JSON.stringify(config, null, 2)
+    const blob = new Blob([json], { type: "application/json" })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement("a")
+    a.href = url
+    a.download = `${selectedPartName}-config.json`
+    a.click()
   }
 
   // 查找单位显示名称
@@ -873,32 +872,45 @@ export default function ConfigPage() {
         {/* 页面标题 */}
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-bold">运维配置</h1>
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2">
-              <Select value={selectedPartId?.toString() || ""} onValueChange={(v) => setSelectedPartId(Number(v))}>
-                <SelectTrigger className="w-48">
-                  <SelectValue placeholder="选择部件" />
-                </SelectTrigger>
-                <SelectContent>
-                  {parts.map(p => <SelectItem key={p.id} value={p.id.toString()}>{p.partName}</SelectItem>)}
-                </SelectContent>
-              </Select>
-              <Input placeholder="新建部件名称" value={newPartName} onChange={(e) => setNewPartName(e.target.value)} className="w-40" />
-              <Button size="sm" onClick={handleCreatePart}><Plus className="h-4 w-4 mr-1" />新增</Button>
-            </div>
-            {selectedPartId && <Button variant="destructive" size="sm" onClick={handleDeletePart}><Trash2 className="h-4 w-4 mr-1" />移除</Button>}
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" onClick={handleGlobalImport}><Upload className="h-4 w-4 mr-2" />导入配置</Button>
+            <Button variant="outline" size="sm" onClick={handleGlobalExport} disabled={parts.length === 0}><Download className="h-4 w-4 mr-2" />导出全部</Button>
           </div>
         </div>
 
+        {/* 部件选择与操作区 */}
+        <div className="flex items-center gap-4">
+          <Select value={selectedPartId?.toString() || ""} onValueChange={(v) => setSelectedPartId(Number(v))}>
+            <SelectTrigger className="w-48">
+              <SelectValue placeholder="选择部件" />
+            </SelectTrigger>
+            <SelectContent>
+              {parts.map(p => <SelectItem key={p.id} value={p.id.toString()}>{p.partName}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          <Input placeholder="新建部件名称" value={newPartName} onChange={(e) => setNewPartName(e.target.value)} className="w-40" />
+          <Button size="sm" onClick={handleCreatePart}><Plus className="h-4 w-4 mr-1" />新增</Button>
+          {selectedPartId && (
+            <>
+              <Button variant="outline" size="sm" onClick={handlePartExport}><Download className="h-4 w-4 mr-1" />导出本部件</Button>
+              <Button variant="destructive" size="sm" onClick={handleDeletePart}><Trash2 className="h-4 w-4 mr-1" />移除</Button>
+            </>
+          )}
+        </div>
+
         {!selectedPartId ? (
-          <Card><CardContent className="p-8 text-center text-muted-foreground">请选择或创建一个部件</CardContent></Card>
+          <Card>
+            <CardContent className="p-8 text-center text-muted-foreground flex flex-col items-center gap-4">
+              <div>请选择或创建一个部件</div>
+              <Button variant="outline" onClick={handleGlobalImport}><Upload className="h-4 w-4 mr-2" />导入配置</Button>
+            </CardContent>
+          </Card>
         ) : (
           <Tabs defaultValue="basic">
-            <TabsList className="grid w-full grid-cols-4">
+            <TabsList className="grid w-full grid-cols-3">
               <TabsTrigger value="basic">基本信息</TabsTrigger>
               <TabsTrigger value="maintenance">运维信息</TabsTrigger>
               <TabsTrigger value="spare">备件信息</TabsTrigger>
-              <TabsTrigger value="import">导入导出</TabsTrigger>
             </TabsList>
 
             {/* 基本信息 Tab */}
@@ -1001,20 +1013,6 @@ export default function ConfigPage() {
                       {spareParts.length === 0 && <TableRow><TableCell colSpan={8} className="text-center py-8">暂无数据</TableCell></TableRow>}
                     </TableBody>
                   </Table>
-                </CardContent>
-              </Card>
-            </TabsContent>
-
-            {/* 导入导出 Tab */}
-            <TabsContent value="import">
-              <Card>
-                <CardHeader><CardTitle>导入导出配置</CardTitle></CardHeader>
-                <CardContent className="space-y-4">
-                  <p className="text-muted-foreground">将当前部件配置导出为JSON，或从JSON文件导入配置</p>
-                  <div className="flex gap-4">
-                    <Button variant="outline" onClick={handleExport}><Download className="h-4 w-4 mr-2" />导出配置</Button>
-                    <Button variant="outline" onClick={handleImport}><Upload className="h-4 w-4 mr-2" />导入配置</Button>
-                  </div>
                 </CardContent>
               </Card>
             </TabsContent>
