@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json()
-    const { configItemId, strategyType, threshold, frequencyDays, trueFrequencyDays, falseFrequencyDays } = body
+    const { configItemId, strategyType, threshold, frequencyDays, defaultFrequencyDays, trueFrequencyDays, falseFrequencyDays } = body
 
     if (!configItemId || !strategyType) {
       return NextResponse.json({ success: false, error: '缺少必填参数', code: 'MISSING_PARAMS' }, { status: 400 })
@@ -58,9 +58,9 @@ export async function POST(request: NextRequest) {
 
     const db = getDb()
     const result = db.prepare(`
-      INSERT INTO offline_maintenance_strategy (configItemId, strategyType, threshold, frequencyDays, trueFrequencyDays, falseFrequencyDays)
-      VALUES (?, ?, ?, ?, ?, ?)
-    `).run(configItemId, strategyType, threshold || null, frequencyDays || null, trueFrequencyDays || null, falseFrequencyDays || null)
+      INSERT INTO offline_maintenance_strategy (configItemId, strategyType, threshold, frequencyDays, defaultFrequencyDays, trueFrequencyDays, falseFrequencyDays)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `).run(configItemId, strategyType, threshold || null, frequencyDays || null, defaultFrequencyDays || null, trueFrequencyDays || null, falseFrequencyDays || null)
 
     return NextResponse.json({
       success: true,

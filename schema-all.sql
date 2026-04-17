@@ -134,6 +134,7 @@ CREATE TABLE IF NOT EXISTS offline_maintenance_strategy (
     strategyType TEXT NOT NULL CHECK (strategyType IN ('threshold', 'boolean')),
     threshold REAL,
     frequencyDays INTEGER,
+    defaultFrequencyDays INTEGER,
     trueFrequencyDays INTEGER,
     falseFrequencyDays INTEGER,
     createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,

@@ -125,12 +125,12 @@ export async function GET(request: NextRequest) {
                 break
               }
             }
-            // 如果超过最大阈值且没有匹配到任何策略，设置为一直推送
+            // 如果超过最大阈值，使用"其余"规则（defaultFrequencyDays）
             const maxThreshold = Math.max(...strategies.map(s => s.threshold))
             if (value > maxThreshold && strategies.length > 0) {
-              // 获取最大阈值的策略天数，如果为0则一直推送
               const maxStrategy = strategies.find(s => s.threshold === maxThreshold)
-              if (maxStrategy && maxStrategy.frequencyDays === 0) {
+              const defaultDays = maxStrategy?.defaultFrequencyDays ?? 0
+              if (defaultDays === 0 || lastDays >= defaultDays) {
                 shouldPush = true
               }
             }

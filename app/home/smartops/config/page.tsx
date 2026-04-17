@@ -337,6 +337,7 @@ interface Strategy {
   strategyType: string
   threshold?: number
   frequencyDays?: number
+  defaultFrequencyDays?: number
   trueFrequencyDays?: number
   falseFrequencyDays?: number
 }
@@ -477,8 +478,13 @@ export default function ConfigPage() {
   // 打开新增/编辑弹窗
   const openBasicAdd = () => { setEditingBasicId(null); setEditingBasicItem({}); setBasicDialogOpen(true) }
   const openBasicEdit = (item: ConfigItem) => { setEditingBasicId(item.id); setEditingBasicItem({ ...item, dataUnit: item.dataUnit || '无' }); setBasicDialogOpen(true) }
-  const openMaintenanceAdd = () => { setEditingMaintenanceId(null); setEditingMaintenanceItem({ strategies: [{ strategyType: 'threshold', threshold: 0, frequencyDays: 0 }] }); setMaintenanceDialogOpen(true) }
-  const openMaintenanceEdit = (item: ConfigItem & { strategies: Strategy[] }) => { setEditingMaintenanceId(item.id); setEditingMaintenanceItem({ ...item, dataUnit: item.dataUnit || '无' }); setMaintenanceDialogOpen(true) }
+  const openMaintenanceAdd = () => { setEditingMaintenanceId(null); setEditingMaintenanceItem({ strategies: [{ strategyType: 'threshold', threshold: 0, frequencyDays: 0 }], defaultFrequencyDays: 0 }); setMaintenanceDialogOpen(true) }
+  const openMaintenanceEdit = (item: ConfigItem & { strategies: Strategy[] }) => {
+    setEditingMaintenanceId(item.id)
+    const defaultFreq = item.strategies?.[item.strategies.length - 1]?.defaultFrequencyDays ?? 0
+    setEditingMaintenanceItem({ ...item, dataUnit: item.dataUnit || '无', defaultFrequencyDays: defaultFreq })
+    setMaintenanceDialogOpen(true)
+  }
   const openSpareAdd = () => { setEditingSpareId(null); setEditingSparePart({}); setSpareDialogOpen(true) }
   const openSpareEdit = (sp: SparePart) => { setEditingSpareId(sp.id); setEditingSparePart({ ...sp }); setSpareDialogOpen(true) }
 
@@ -586,6 +592,10 @@ export default function ConfigPage() {
           alert("下次间隔必须为非负整数"); return
         }
       }
+      const defaultDays = editingMaintenanceItem.defaultFrequencyDays ?? 0
+      if (defaultDays < 0 || !Number.isInteger(defaultDays)) {
+        alert("其余间隔必须为非负整数"); return
+      }
     }
     try {
       const token = localStorage.getItem("token")
@@ -621,9 +631,14 @@ export default function ConfigPage() {
           }
         }
 
-        const strategies = editingMaintenanceItem.strategies || []
+        let strategies = editingMaintenanceItem.strategies || []
         if (strategies.length > 0) {
           const configItemId = isEdit ? editingMaintenanceId : data.data.id
+          // 将"其余"间隔附加到最后一个策略上
+          const defaultDays = editingMaintenanceItem.defaultFrequencyDays ?? 0
+          strategies = strategies.map((s, i) =>
+            i === strategies.length - 1 ? { ...s, defaultFrequencyDays: defaultDays } : s
+          )
           for (const s of strategies) {
             await fetch("/api/offline/strategies", {
               method: "POST",
@@ -1052,6 +1067,17 @@ export default function ConfigPage() {
                     </div>
                   )
                 })}
+                <div className="flex items-center justify-end gap-2 p-2">
+                  <span className="text-sm text-red-500 w-16 text-right">其余</span>
+                  <Input
+                    type="number"
+                    min={0}
+                    className="w-24"
+                    value={editingMaintenanceItem.defaultFrequencyDays ?? 0}
+                    onChange={(e) => setEditingMaintenanceItem(prev => ({ ...prev, defaultFrequencyDays: parseInt(e.target.value) || 0 }))}
+                  />
+                  <span className="text-sm">天</span>
+                </div>
                 <p className="text-xs text-muted-foreground">间隔为0表示不限制，需手动触发</p>
               </div>
             )}
