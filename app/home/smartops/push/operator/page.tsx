@@ -128,7 +128,7 @@ function PushPageComponent({ moduleId, title }: { moduleId: string, title: strin
           recordUserId: currentUser.id,
           recordUserName: currentUser.userName,
           recordDepartment: currentUser.department,
-          operationRole: currentUser.role,
+          operationRole: MODULE_TO_ROLE[moduleId],
           remark
         })
       })
