@@ -741,7 +741,7 @@ export default function ConfigPage() {
     const url = URL.createObjectURL(blob)
     const a = document.createElement("a")
     a.href = url
-    a.download = `${selectedPartName}-config.json`
+    a.download = `${selectedPartName || 'config'}-config.json`
     a.click()
   }
 
@@ -755,7 +755,100 @@ export default function ConfigPage() {
       const text = await file.text()
       try {
         const config = JSON.parse(text)
-        alert("导入功能开发中")
+        if (!config.partName) {
+          alert("无效的配置文件：缺少部件名称")
+          return
+        }
+        const token = localStorage.getItem("token")
+        if (!token) { alert("未登录"); return }
+
+        // 1. 创建或查找部件
+        let targetPartId = selectedPartId
+        if (!targetPartId || selectedPartName !== config.partName) {
+          // 检查部件是否已存在
+          const partsRes = await fetch("/api/offline/parts", { headers: { Authorization: `Bearer ${token}` } })
+          const partsData = await partsRes.json()
+          const existingPart = (partsData.data || []).find((p: any) => p.partName === config.partName)
+          if (existingPart) {
+            targetPartId = existingPart.id
+          } else {
+            // 创建新部件
+            const createRes = await fetch("/api/offline/parts", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+              body: JSON.stringify({ partName: config.partName })
+            })
+            const createData = await createRes.json()
+            if (!createData.success) { alert(`创建部件失败：${createData.error}`); return }
+            targetPartId = createData.data.id
+          }
+        }
+
+        // 切换到该部件
+        setSelectedPartId(targetPartId)
+        await new Promise(resolve => setTimeout(resolve, 300))
+
+        // 2. 导入基本信息
+        for (const item of (config.basicItems || [])) {
+          await fetch("/api/offline/config-items", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+            body: JSON.stringify({
+              partId: targetPartId, itemName: item.itemName, dataType: item.dataType,
+              dataUnit: item.dataUnit || null, initialValue: item.initialValue || null,
+              remark: item.remark || null, category: "basic"
+            })
+          })
+        }
+
+        // 3. 导入运维信息（含策略）
+        for (const item of (config.maintenanceItems || [])) {
+          const res = await fetch("/api/offline/config-items", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+            body: JSON.stringify({
+              partId: targetPartId, itemName: item.itemName, dataType: item.dataType,
+              dataUnit: item.dataUnit || null, initialValue: item.initialValue || null,
+              remark: item.remark || null, category: "maintenance", operationRole: item.operationRole || null
+            })
+          })
+          const data = await res.json()
+          if (data.success && data.data.id && item.strategies?.length) {
+            for (const s of item.strategies) {
+              await fetch("/api/offline/strategies", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+                body: JSON.stringify({
+                  configItemId: data.data.id,
+                  strategyType: s.strategyType,
+                  threshold: s.threshold ?? null,
+                  frequencyDays: s.frequencyDays ?? null,
+                  defaultFrequencyDays: s.defaultFrequencyDays ?? null,
+                  trueFrequencyDays: s.trueFrequencyDays ?? null,
+                  falseFrequencyDays: s.falseFrequencyDays ?? null
+                })
+              })
+            }
+          }
+        }
+
+        // 4. 导入备件信息
+        for (const sp of (config.spareParts || [])) {
+          await fetch("/api/offline/spare-parts", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+            body: JSON.stringify({
+              partId: targetPartId, itemName: sp.itemName, model: sp.model || null,
+              spec: sp.spec || null, brand: sp.brand || null,
+              quantity: sp.quantity ?? 0, price: sp.price ?? 0, cycleDays: sp.cycleDays ?? 0
+            })
+          })
+        }
+
+        // 5. 刷新详情
+        if (targetPartId) fetchPartDetails(targetPartId)
+        fetchParts()
+        alert("导入成功")
       } catch { alert("无效的JSON文件") }
     }
     input.click()
