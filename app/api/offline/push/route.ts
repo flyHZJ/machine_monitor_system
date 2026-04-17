@@ -97,10 +97,10 @@ export async function GET(request: NextRequest) {
     for (const item of items) {
       // 获取最新的记录（不限制 operationRole，任何人填的都算）
       const lastRecord = db.prepare(`
-        SELECT recordValue, recordTime, remark FROM offline_data_record
+        SELECT recordValue, recordTime, remark, operationRole FROM offline_data_record
         WHERE itemId = ?
         ORDER BY recordTime DESC LIMIT 1
-      `).get(item.id) as { recordValue: string, recordTime: string, remark: string } | undefined
+      `).get(item.id) as { recordValue: string, recordTime: string, remark: string, operationRole: string } | undefined
 
       // 获取策略
       const strategies = db.prepare(`
@@ -111,6 +111,7 @@ export async function GET(request: NextRequest) {
       let lastDays = 0
       let lastResult = ''
       let lastRemark = ''
+      let lastOperationRole = ''
 
       if (lastRecord) {
         const lastTime = new Date(lastRecord.recordTime)
@@ -118,6 +119,7 @@ export async function GET(request: NextRequest) {
         lastDays = Math.floor((now.getTime() - lastTime.getTime()) / (1000 * 60 * 60 * 24))
         lastResult = lastRecord.recordValue
         lastRemark = lastRecord.remark || ''
+        lastOperationRole = lastRecord.operationRole || ''
 
         // 根据策略计算是否应该推送
         if (strategies.length > 0) {
@@ -169,7 +171,8 @@ export async function GET(request: NextRequest) {
           dataUnit: item.dataUnit,
           lastDays,
           lastResult,
-          lastRemark
+          lastRemark,
+          lastOperationRole
         })
       }
     }

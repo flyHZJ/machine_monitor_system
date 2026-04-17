@@ -28,6 +28,7 @@ interface PushItem {
   lastDays: number
   lastResult: string
   lastRemark: string
+  lastOperationRole: string
 }
 
 interface CurrentUser {
@@ -187,7 +188,7 @@ function PushPageComponent({ moduleId, title }: { moduleId: string, title: strin
                             <div className="grid grid-cols-2 gap-4 text-sm">
                               <div>数据类型：{item.dataType}</div>
                               <div>数据单位：{item.dataUnit}</div>
-                              <div>操作角色：{MODULE_TO_ROLE[moduleId]}</div>
+                              <div>上次记录角色：{item.lastOperationRole || "无"}</div>
                               <div>距上次记录：{item.lastDays === -1 ? "从未记录" : `${item.lastDays}天`}</div>
                               <div>上次结果：{item.lastResult || "无"}</div>
                               <div>备注：{item.lastRemark || "无"}</div>
