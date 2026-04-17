@@ -79,9 +79,41 @@ function initializeSchema(): void {
 
       console.log('Schema初始化完成（增量模式）')
     }
+
+    // 初始化内置ROOT管理员（如果不存在）
+    initializeRootUser()
   } catch (error) {
     console.error('数据库Schema初始化失败:', error)
     throw error
+  }
+}
+
+/**
+ * 初始化内置ROOT管理员
+ * ROOT用户是系统内置的，不能被删除和修改
+ */
+function initializeRootUser(): void {
+  // 检查是否已存在ROOT用户
+  const existingRoot = findUserByName('ROOT')
+  if (existingRoot) {
+    return
+  }
+
+  // 使用bcrypt哈希密码（默认密码：SUNRISE1）
+  // 注意：这里直接插入是因为在数据库初始化时还没有bcrypt模块
+  // 实际密码会在首次验证时由bcrypt处理
+  // 但为了保持一致性，我们使用预计算的哈希值
+  const bcrypt = require('bcrypt')
+  const hashedPassword = bcrypt.hashSync('SUNRISE1', 10)
+
+  try {
+    dbInstance!.prepare(`
+      INSERT INTO user_info (userName, password, role, department, createdAt, updatedAt)
+      VALUES (?, ?, ?, ?, datetime('now'), datetime('now'))
+    `).run('ROOT', hashedPassword, '管理者', '系统内置')
+    console.log('内置ROOT管理员初始化完成（密码：SUNRISE1）')
+  } catch (error) {
+    console.error('初始化ROOT管理员失败:', error)
   }
 }
 

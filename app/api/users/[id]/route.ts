@@ -135,11 +135,19 @@ export async function PUT(
     const db = getDb()
 
     // 检查用户是否存在
-    const existingUser = db.prepare('SELECT id FROM user_info WHERE id = ?').get(userId)
+    const existingUser = db.prepare('SELECT id, userName FROM user_info WHERE id = ?').get(userId) as { id: number, userName: string } | undefined
     if (!existingUser) {
       return NextResponse.json(
         { success: false, error: '用户不存在', code: 'USER_NOT_FOUND' },
         { status: 404 }
+      )
+    }
+
+    // 不能修改内置ROOT管理员的任何信息
+    if (existingUser.userName === 'ROOT') {
+      return NextResponse.json(
+        { success: false, error: '不能修改内置管理员ROOT的信息', code: 'CANNOT_MODIFY_ROOT' },
+        { status: 400 }
       )
     }
 
@@ -214,11 +222,19 @@ export async function DELETE(
     const db = getDb()
 
     // 检查用户是否存在
-    const existingUser = db.prepare('SELECT id, userName FROM user_info WHERE id = ?').get(userId)
+    const existingUser = db.prepare('SELECT id, userName FROM user_info WHERE id = ?').get(userId) as { id: number, userName: string } | undefined
     if (!existingUser) {
       return NextResponse.json(
         { success: false, error: '用户不存在', code: 'USER_NOT_FOUND' },
         { status: 404 }
+      )
+    }
+
+    // 不能删除内置ROOT管理员
+    if (existingUser.userName === 'ROOT') {
+      return NextResponse.json(
+        { success: false, error: '不能删除内置管理员ROOT', code: 'CANNOT_DELETE_ROOT' },
+        { status: 400 }
       )
     }
 
