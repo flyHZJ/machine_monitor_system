@@ -9,9 +9,9 @@ import { getDb } from '@/app/lib/db'
 
 type UserRole = '操作者' | '维护者' | '检测者' | '管理者'
 
-// 运维记录需要的角色权限
+// 运维记录需要的角色权限（所有登录用户都可以提交记录）
 const VIEW_ROLES: UserRole[] = ['操作者', '维护者', '检测者', '管理者']
-const MANAGE_ROLES: UserRole[] = ['维护者', '检测者', '管理者']
+const MANAGE_ROLES: UserRole[] = ['操作者', '维护者', '检测者', '管理者']
 
 async function verifyRequest(request: NextRequest, requireManage: boolean = false) {
   const authHeader = request.headers.get('authorization')
