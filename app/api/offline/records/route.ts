@@ -122,7 +122,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
     const { partId, itemId, recordValue, recordUserId, recordUserName, recordDepartment, operationRole, remark } = body
 
-    if (!partId || !itemId || !recordValue || !recordUserId) {
+    if (!partId || !itemId || recordValue === undefined || recordValue === null || recordValue === '' || !recordUserId) {
       return NextResponse.json({ success: false, error: '缺少必填参数', code: 'MISSING_PARAMS' }, { status: 400 })
     }
 

@@ -140,7 +140,7 @@ export default function InOutPage() {
                   <TableHead>记录人</TableHead><TableHead>记录部门</TableHead><TableHead>备件型号</TableHead>
                   <TableHead>品牌</TableHead><TableHead>指标</TableHead><TableHead>数目(件)</TableHead>
                   <TableHead>价格(元)</TableHead><TableHead>周期(天)</TableHead>
-                  {isRoot && <TableHead className="w-20">操作</TableHead>}
+                  {isRoot && <TableHead className="w-20 text-center">操作</TableHead>}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -151,7 +151,11 @@ export default function InOutPage() {
                    <TableCell>{r.recordUserName}</TableCell><TableCell>{r.recordDepartment}</TableCell>
                    <TableCell>{r.model}</TableCell><TableCell>{r.brand}</TableCell><TableCell>{r.spec}</TableCell>
                    <TableCell>{r.remainQuantity}</TableCell><TableCell>{r.price}</TableCell><TableCell>{r.cycleDays}</TableCell>
-                   {isRoot && <TableCell><Button variant="ghost" size="sm" className="text-red-600" onClick={() => handleDeleteRecord(r.id)}><Trash2 className="h-4 w-4" /></Button></TableCell>}
+                   {isRoot && <TableCell className="text-center">
+                     <div className="inline-flex justify-center gap-1">
+                       <Button variant="ghost" size="sm" className="text-red-600" onClick={() => handleDeleteRecord(r.id)}><Trash2 className="h-4 w-4" /></Button>
+                     </div>
+                   </TableCell>}
                  </TableRow>)}
               </TableBody>
             </Table>

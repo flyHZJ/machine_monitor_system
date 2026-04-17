@@ -116,10 +116,10 @@ function PushPageComponent({ moduleId, title }: { moduleId: string, title: strin
   }
 
   const handleSubmitRecord = async () => {
-    if (!currentItem || !recordValue || !currentUser) return
+    if (!currentItem || recordValue === "" || !currentUser) return
     try {
       const token = localStorage.getItem("token")
-      await fetch("/api/offline/records", {
+      const res = await fetch("/api/offline/records", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({
@@ -133,9 +133,14 @@ function PushPageComponent({ moduleId, title }: { moduleId: string, title: strin
           remark
         })
       })
-      setRecordDialogOpen(false)
-      fetchPushList()
-    } catch (error) { console.error("提交记录失败:", error) }
+      const data = await res.json()
+      if (data.success) {
+        setRecordDialogOpen(false)
+        fetchPushList()
+      } else {
+        alert(data.error || "提交失败")
+      }
+    } catch (error) { console.error("提交记录失败:", error); alert("提交失败") }
   }
 
   if (isChecking) return <div className="h-screen flex items-center justify-center"><div>检查权限中...</div></div>
@@ -159,7 +164,7 @@ function PushPageComponent({ moduleId, title }: { moduleId: string, title: strin
                   <TableHead className="w-12"></TableHead>
                   <TableHead>部件名称</TableHead>
                   <TableHead>项目名称</TableHead>
-                  <TableHead className="w-24">操作</TableHead>
+                  <TableHead className="w-24 text-center">操作</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

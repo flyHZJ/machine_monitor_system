@@ -942,7 +942,7 @@ export default function ConfigPage() {
                 <CardContent>
                   <Table>
                     <TableHeader>
-                      <TableRow><TableHead>项目名称</TableHead><TableHead>数据类型</TableHead><TableHead>数据单位</TableHead><TableHead>初始值</TableHead><TableHead>备注</TableHead><TableHead className="w-32">操作</TableHead></TableRow>
+                      <TableRow><TableHead>项目名称</TableHead><TableHead>数据类型</TableHead><TableHead>数据单位</TableHead><TableHead>初始值</TableHead><TableHead>备注</TableHead><TableHead className="w-32 text-center">操作</TableHead></TableRow>
                     </TableHeader>
                     <TableBody>
                       {basicItems.map(item => (
@@ -952,8 +952,8 @@ export default function ConfigPage() {
                           <TableCell>{findUnitLabel(item.dataType, item.dataUnit)}</TableCell>
                           <TableCell>{item.initialValue}</TableCell>
                           <TableCell>{item.remark}</TableCell>
-                          <TableCell>
-                            <div className="inline-flex gap-1">
+                          <TableCell className="text-center">
+                            <div className="inline-flex justify-center gap-1">
                               <Button variant="ghost" size="sm" onClick={() => openBasicEdit(item)}><Pencil className="h-4 w-4" /></Button>
                               <Button variant="ghost" size="sm" className="text-red-600" onClick={() => handleDeleteBasicItem(item.id)}><Trash2 className="h-4 w-4" /></Button>
                             </div>
@@ -977,7 +977,7 @@ export default function ConfigPage() {
                 <CardContent>
                   <Table>
                     <TableHeader>
-                      <TableRow><TableHead>项目名称</TableHead><TableHead>数据类型</TableHead><TableHead>数据单位</TableHead><TableHead>操作角色</TableHead><TableHead>初始值</TableHead><TableHead className="w-32">操作</TableHead></TableRow>
+                      <TableRow><TableHead>项目名称</TableHead><TableHead>数据类型</TableHead><TableHead>数据单位</TableHead><TableHead>操作角色</TableHead><TableHead>初始值</TableHead><TableHead className="w-32 text-center">操作</TableHead></TableRow>
                     </TableHeader>
                     <TableBody>
                       {maintenanceItems.map(item => (
@@ -987,8 +987,8 @@ export default function ConfigPage() {
                           <TableCell>{findUnitLabel(item.dataType, item.dataUnit)}</TableCell>
                           <TableCell>{item.operationRole}</TableCell>
                           <TableCell>{item.initialValue}</TableCell>
-                          <TableCell>
-                            <div className="inline-flex gap-1">
+                          <TableCell className="text-center">
+                            <div className="inline-flex justify-center gap-1">
                               <Button variant="ghost" size="sm" onClick={() => openMaintenanceEdit(item)}><Pencil className="h-4 w-4" /></Button>
                               <Button variant="ghost" size="sm" className="text-red-600" onClick={() => handleDeleteMaintenanceItem(item.id)}><Trash2 className="h-4 w-4" /></Button>
                               {isRoot && (
@@ -1015,7 +1015,7 @@ export default function ConfigPage() {
                 <CardContent>
                   <Table>
                     <TableHeader>
-                      <TableRow><TableHead>备件名称</TableHead><TableHead>型号</TableHead><TableHead>指标</TableHead><TableHead>品牌</TableHead><TableHead>数量</TableHead><TableHead>价格</TableHead><TableHead>周期(天)</TableHead><TableHead className="w-32">操作</TableHead></TableRow>
+                      <TableRow><TableHead>备件名称</TableHead><TableHead>型号</TableHead><TableHead>指标</TableHead><TableHead>品牌</TableHead><TableHead>数量</TableHead><TableHead>价格</TableHead><TableHead>周期(天)</TableHead><TableHead className="w-32 text-center">操作</TableHead></TableRow>
                     </TableHeader>
                     <TableBody>
                       {spareParts.map(sp => (
@@ -1027,8 +1027,8 @@ export default function ConfigPage() {
                           <TableCell>{sp.quantity}</TableCell>
                           <TableCell>{sp.price}</TableCell>
                           <TableCell>{sp.cycleDays}</TableCell>
-                          <TableCell>
-                            <div className="inline-flex gap-1">
+                          <TableCell className="text-center">
+                            <div className="inline-flex justify-center gap-1">
                               <Button variant="ghost" size="sm" onClick={() => openSpareEdit(sp)}><Pencil className="h-4 w-4" /></Button>
                               <Button variant="ghost" size="sm" className="text-red-600" onClick={() => handleDeleteSparePart(sp.id)}><Trash2 className="h-4 w-4" /></Button>
                             </div>

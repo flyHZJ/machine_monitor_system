@@ -125,9 +125,9 @@ machine_monitor_system/
 
 ## Git 工作目录说明
 
-- **项目根目录**即为当前工作目录 `machine_monitor_system/`，所有 git 命令应在此目录下直接执行。
-- **不要执行** `cd machine_monitor_system`，因为当前目录已经是项目根目录，再次进入会报 `No such file or directory`。
+- **项目根目录**为 `machine_monitor_system/`，所有 git 命令应在此目录下直接执行。
 - 若不确定当前路径，先执行 `pwd` 确认是否位于 `.../machine_monitor_system` 下。
+- ⚠️ **踩坑记录**：Claude Code 的默认 shell 工作目录有时位于父目录 `e:\machineMonitorSoft\temp\20260413`，直接执行 `git` 命令会出现 `fatal: not a git repository`。此时务必先执行 `cd machine_monitor_system` 再运行 git 命令，不要轻信"当前目录已经是项目根目录"的静态描述，以 `pwd` 实际输出为准。
 
 ## 数据库 Schema 管理规范
 

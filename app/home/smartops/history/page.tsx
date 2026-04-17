@@ -130,7 +130,7 @@ export default function HistoryPage() {
                   <TableHead>部件名称</TableHead><TableHead>项目名称</TableHead><TableHead>记录时间</TableHead>
                   <TableHead>记录人</TableHead><TableHead>记录部门</TableHead><TableHead>记录结果</TableHead>
                   <TableHead>数据单位</TableHead><TableHead>备注</TableHead>
-                  {isRoot && <TableHead className="w-20">操作</TableHead>}
+                  {isRoot && <TableHead className="w-20 text-center">操作</TableHead>}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -140,8 +140,10 @@ export default function HistoryPage() {
                    <TableCell>{r.partName}</TableCell><TableCell>{r.itemName}</TableCell><TableCell>{r.recordTime}</TableCell>
                    <TableCell>{r.recordUserName}</TableCell><TableCell>{r.recordDepartment}</TableCell>
                    <TableCell>{r.recordValue}</TableCell><TableCell>{r.dataUnit}</TableCell><TableCell>{r.remark}</TableCell>
-                   {isRoot && <TableCell>
-                     <Button variant="ghost" size="sm" className="text-red-600" onClick={() => handleDeleteRecord(r.id)}><Trash2 className="h-4 w-4" /></Button>
+                   {isRoot && <TableCell className="text-center">
+                     <div className="inline-flex justify-center gap-1">
+                       <Button variant="ghost" size="sm" className="text-red-600" onClick={() => handleDeleteRecord(r.id)}><Trash2 className="h-4 w-4" /></Button>
+                     </div>
                    </TableCell>}
                  </TableRow>)}
               </TableBody>
