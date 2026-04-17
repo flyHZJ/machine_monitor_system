@@ -1068,18 +1068,20 @@ export default function ConfigPage() {
                     </div>
                   )
                 })}
-                <div className="flex items-center justify-end gap-2 p-2">
-                  <span className="text-sm text-red-500 w-16 text-right">其余</span>
-                  <Input
-                    type="number"
-                    min={0}
-                    className="w-24"
-                    value={editingMaintenanceItem.defaultFrequencyDays ?? 0}
-                    onChange={(e) => setEditingMaintenanceItem(prev => ({ ...prev, defaultFrequencyDays: parseInt(e.target.value) || 0 }))}
-                  />
-                  <span className="text-sm">天</span>
+                <div className="flex items-center justify-between p-2">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm w-16">其余</span>
+                    <Input
+                      type="number"
+                      min={0}
+                      className="w-24"
+                      value={editingMaintenanceItem.defaultFrequencyDays ?? 0}
+                      onChange={(e) => setEditingMaintenanceItem(prev => ({ ...prev, defaultFrequencyDays: parseInt(e.target.value) || 0 }))}
+                    />
+                    <span className="text-sm">天</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground">间隔为0表示不限制，需手动触发</p>
                 </div>
-                <p className="text-xs text-muted-foreground">间隔为0表示不限制，需手动触发</p>
               </div>
             )}
 
