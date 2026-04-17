@@ -12,6 +12,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { verifyToken, extractTokenFromHeader } from '@/app/lib/auth'
 import { getDb } from '@/app/lib/db'
 
+type UserRole = '操作者' | '维护者' | '检测者' | '管理者'
+
 // moduleId 到 operationRole 的映射
 const MODULE_TO_OPERATION_ROLE: Record<string, string> = {
   'push-operator': '操作者',
@@ -25,6 +27,11 @@ async function verifyRequest(request: NextRequest) {
   if (!token) return { success: false, error: '未登录', code: 'UNAUTHORIZED', status: 401 }
   try {
     const payload = verifyToken(token)
+    // 运维推送需要操作者、维护者、检测者、管理者之一
+    const allowedRoles: UserRole[] = ['操作者', '维护者', '检测者', '管理者']
+    if (!allowedRoles.includes(payload.role as UserRole)) {
+      return { success: false, error: '无权限访问', code: 'FORBIDDEN', status: 403 }
+    }
     return { success: true, payload }
   } catch {
     return { success: false, error: 'Token无效', code: 'TOKEN_INVALID', status: 401 }

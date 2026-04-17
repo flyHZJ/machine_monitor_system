@@ -223,8 +223,7 @@ export async function DELETE(
     }
 
     // 不能删除自己
-    // @ts-ignore
-    if (auth.payload && auth.payload.userId === userId) {
+    if (auth.payload && (auth.payload as { userId?: number }).userId === userId) {
       return NextResponse.json(
         { success: false, error: '不能删除当前登录的用户', code: 'CANNOT_DELETE_SELF' },
         { status: 400 }

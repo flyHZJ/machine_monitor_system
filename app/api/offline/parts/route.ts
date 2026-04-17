@@ -7,7 +7,13 @@ import { NextRequest, NextResponse } from 'next/server'
 import { verifyToken, extractTokenFromHeader } from '@/app/lib/auth'
 import { getDb } from '@/app/lib/db'
 
-async function verifyRequest(request: NextRequest) {
+type UserRole = '操作者' | '维护者' | '检测者' | '管理者'
+
+// 部件管理需要的角色权限（维护者和管理者可以管理，操作者和检测者只能查看）
+const VIEW_ROLES: UserRole[] = ['操作者', '维护者', '检测者', '管理者']
+const MANAGE_ROLES: UserRole[] = ['维护者', '管理者']
+
+async function verifyRequest(request: NextRequest, requireManage: boolean = false) {
   const authHeader = request.headers.get('authorization')
   const token = extractTokenFromHeader(authHeader)
   if (!token) {
@@ -15,6 +21,10 @@ async function verifyRequest(request: NextRequest) {
   }
   try {
     const payload = verifyToken(token)
+    const allowedRoles = requireManage ? MANAGE_ROLES : VIEW_ROLES
+    if (!allowedRoles.includes(payload.role as UserRole)) {
+      return { success: false, error: '无权限访问', code: 'FORBIDDEN', status: 403 }
+    }
     return { success: true, payload }
   } catch {
     return { success: false, error: 'Token无效', code: 'TOKEN_INVALID', status: 401 }
@@ -22,7 +32,7 @@ async function verifyRequest(request: NextRequest) {
 }
 
 export async function GET(request: NextRequest) {
-  const auth = await verifyRequest(request)
+  const auth = await verifyRequest(request, false) // GET 只需要查看权限
   if (!auth.success) {
     return NextResponse.json({ success: false, error: auth.error, code: auth.code }, { status: auth.status })
   }
@@ -38,7 +48,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const auth = await verifyRequest(request)
+  const auth = await verifyRequest(request, true) // POST 需要管理权限
   if (!auth.success) {
     return NextResponse.json({ success: false, error: auth.error, code: auth.code }, { status: auth.status })
   }

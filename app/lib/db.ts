@@ -4,7 +4,7 @@
  */
 
 import Database from 'better-sqlite3'
-import { readFileSync, existsSync } from 'fs'
+import { readFileSync, existsSync, mkdirSync, readdirSync } from 'fs'
 import { join } from 'path'
 
 // 数据库文件路径
@@ -21,12 +21,9 @@ let dbInstance: Database.Database | null = null
 export function getDb(): Database.Database {
   if (!dbInstance) {
     // 确保data目录存在
-    const fs = require('fs')
-    const path = require('path')
-    const dataDir = path.dirname(DB_PATH)
-
-    if (!fs.existsSync(dataDir)) {
-      fs.mkdirSync(dataDir, { recursive: true })
+    const dataDir = join(DB_PATH, '..')
+    if (!existsSync(dataDir)) {
+      mkdirSync(dataDir, { recursive: true })
     }
 
     // 创建数据库连接
@@ -71,7 +68,7 @@ function initializeSchema(): void {
       }
 
       // 自动加载所有增量 Schema 文件（如 schema-equipment.sql）
-      const files = require('fs').readdirSync(projectRoot)
+      const files = readdirSync(projectRoot)
       files
         .filter((f: string) => f.startsWith('schema-') && f.endsWith('.sql') && f !== 'schema-all.sql' && f !== 'schema.sql')
         .forEach((f: string) => {

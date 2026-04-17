@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, useCallback } from "react"
 import { useRouter, usePathname } from "next/navigation"
 import { getCurrentUser } from "./useAuth"
 
@@ -27,31 +27,31 @@ export function usePermissionCheck() {
   const [isChecking, setIsChecking] = useState(true)
   const [hasPermission, setHasPermission] = useState<boolean | null>(null)
 
-  useEffect(() => {
-    const checkPermission = async () => {
-      try {
-        const user = await getCurrentUser()
-        if (!user) {
-          router.push("/login")
-          return
-        }
-
-        const allowed = hasPathPermission(user.accessiblePaths, user.role, pathname)
-        setHasPermission(allowed)
-
-        if (!allowed) {
-          router.push("/home")
-        }
-      } catch (error) {
-        console.error("权限检查失败:", error)
-        router.push("/home")
-      } finally {
-        setIsChecking(false)
+  const checkPermission = useCallback(async () => {
+    try {
+      const user = await getCurrentUser()
+      if (!user) {
+        router.push("/login")
+        return
       }
-    }
 
-    checkPermission()
+      const allowed = hasPathPermission(user.accessiblePaths, user.role, pathname)
+      setHasPermission(allowed)
+
+      if (!allowed) {
+        router.push("/home")
+      }
+    } catch (error) {
+      console.error("权限检查失败:", error)
+      router.push("/home")
+    } finally {
+      setIsChecking(false)
+    }
   }, [pathname, router])
+
+  useEffect(() => {
+    checkPermission()
+  }, [checkPermission])
 
   return { isChecking, hasPermission }
 }

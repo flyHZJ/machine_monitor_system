@@ -7,12 +7,21 @@ import { NextRequest, NextResponse } from 'next/server'
 import { verifyToken, extractTokenFromHeader } from '@/app/lib/auth'
 import { getDb } from '@/app/lib/db'
 
+type UserRole = '操作者' | '维护者' | '检测者' | '管理者'
+
+// 运维策略需要的角色权限
+const ALLOWED_ROLES: UserRole[] = ['操作者', '维护者', '检测者', '管理者']
+
 async function verifyRequest(request: NextRequest) {
   const authHeader = request.headers.get('authorization')
   const token = extractTokenFromHeader(authHeader)
   if (!token) return { success: false, error: '未登录', code: 'UNAUTHORIZED', status: 401 }
   try {
     const payload = verifyToken(token)
+    // 检查角色权限
+    if (!ALLOWED_ROLES.includes(payload.role as UserRole)) {
+      return { success: false, error: '无权限访问', code: 'FORBIDDEN', status: 403 }
+    }
     return { success: true, payload }
   } catch {
     return { success: false, error: 'Token无效', code: 'TOKEN_INVALID', status: 401 }

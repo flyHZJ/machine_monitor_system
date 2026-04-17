@@ -4,7 +4,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server'
-import { findUserByName, recordLoginAttempt, clearLoginAttempt, getLoginLockRemainingSeconds } from '@/app/lib/db'
+import { findUserByName, recordLoginAttempt, clearLoginAttempt, getLoginLockRemainingSeconds, lockAccount } from '@/app/lib/db'
 import { comparePassword, generateToken } from '@/app/lib/auth'
 
 /**
@@ -93,6 +93,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       const attempts = attempt?.attempts || 0
 
       if (attempts >= MAX_LOGIN_ATTEMPTS) {
+        // 锁定账户
+        lockAccount(userName, LOCKOUT_MINUTES)
         const response: LoginResponse = {
           success: false,
           error: `登录失败次数过多，账户已被锁定 ${LOCKOUT_MINUTES} 分钟`,

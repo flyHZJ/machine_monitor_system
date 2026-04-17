@@ -1052,7 +1052,7 @@ export default function ConfigPage() {
           <div className="space-y-4 py-4">
             <div className="space-y-2"><Label>项目名称（必填）</Label><Input value={editingBasicItem.itemName || ""} onChange={(e) => setEditingBasicItem(prev => ({ ...prev, itemName: e.target.value }))} /></div>
             <div className="space-y-2"><Label>数据类型（必填）</Label>
-              <Select value={editingBasicItem.dataType || ""} onValueChange={(v) => setEditingBasicItem(prev => ({ ...prev, dataType: v, dataUnit: '', initialValue: '' }))}>
+              <Select value={editingBasicItem.dataType || ""} onValueChange={(v) => setEditingBasicItem(prev => ({ ...prev, dataType: v, dataUnit: '', initialValue: v === '布尔量' ? 'false' : '' }))}>
                 <SelectTrigger><SelectValue placeholder="选择数据类型" /></SelectTrigger>
                 <SelectContent><SelectItem value="数字量">数字量</SelectItem><SelectItem value="字符串">字符串</SelectItem><SelectItem value="布尔量">布尔量</SelectItem></SelectContent>
               </Select>
@@ -1102,7 +1102,7 @@ export default function ConfigPage() {
           <div className="space-y-4 py-4 max-h-[60vh] overflow-y-auto">
             <div className="space-y-2"><Label>项目名称（必填）</Label><Input value={editingMaintenanceItem.itemName || ""} onChange={(e) => setEditingMaintenanceItem(prev => ({ ...prev, itemName: e.target.value }))} /></div>
             <div className="space-y-2"><Label>数据类型（必填）</Label>
-              <Select value={editingMaintenanceItem.dataType || ""} onValueChange={(v) => setEditingMaintenanceItem(prev => ({ ...prev, dataType: v, dataUnit: '', initialValue: '', strategies: v === '数字量' ? [{ strategyType: 'threshold', threshold: 0, frequencyDays: 0 }] : [{ strategyType: 'boolean', trueFrequencyDays: 0, falseFrequencyDays: 0 }], defaultFrequencyDays: 0 }))}>
+              <Select value={editingMaintenanceItem.dataType || ""} onValueChange={(v) => setEditingMaintenanceItem(prev => ({ ...prev, dataType: v, dataUnit: '', initialValue: v === '布尔量' ? 'false' : '', strategies: v === '数字量' ? [{ strategyType: 'threshold', threshold: 0, frequencyDays: 0 }] : [{ strategyType: 'boolean', trueFrequencyDays: 0, falseFrequencyDays: 0 }], defaultFrequencyDays: 0 }))}>
                 <SelectTrigger><SelectValue placeholder="选择数据类型" /></SelectTrigger>
                 <SelectContent><SelectItem value="数字量">数字量</SelectItem><SelectItem value="布尔量">布尔量</SelectItem></SelectContent>
               </Select>

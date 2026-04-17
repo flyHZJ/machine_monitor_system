@@ -1,6 +1,6 @@
 -- =====================================================
 -- 完整 Schema（自动生成，请勿手动编辑）
--- 生成时间: 2026-04-17T05:30:34.873Z
+-- 生成时间: 2026-04-17T06:34:11.764Z
 -- 合并文件: schema.sql, schema-equipment.sql, schema-offline.sql
 -- =====================================================
 
@@ -42,6 +42,14 @@ CREATE TABLE IF NOT EXISTS menu_permissions (
 
 -- 创建模块ID索引
 CREATE INDEX IF NOT EXISTS idx_module_id ON menu_permissions(moduleId);
+
+-- 登录尝试记录表（用于防暴力破解）
+CREATE TABLE IF NOT EXISTS login_attempts (
+    userName TEXT PRIMARY KEY,
+    attempts INTEGER DEFAULT 0,
+    lastAttempt DATETIME,
+    lockedUntil DATETIME
+);
 
 -- 初始化权限数据（默认与代码配置一致）
 INSERT OR IGNORE INTO menu_permissions (moduleId, modulePath, menuType, parentId, requiredRoles) VALUES
